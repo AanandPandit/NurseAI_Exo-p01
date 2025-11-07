@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen p-4">
+    <div class="max-w-7xl mx-auto">
+        {% include 'nav.html' %}
+        
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2">
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg mb-6">
+                    <h2 class="text-2xl font-bold mb-4">📋 Co-Care Planner</h2>
+                    <button onclick="showAddRoutineModal()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg font-bold hover:shadow-xl transition-all">
+                        + Add New Routine
+                    </button>
+                </div>
+                
+                <div class="space-y-4" id="routines-list">
+                    {% for routine in routines %}
+                    <div class="bg-white/80 backdrop-blur rounded-lg p-4 shadow flex items-center justify-between">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-lg">{{ routine.title }}</h3>
+                            <p class="text-gray-600 text-sm">{{ routine.description }}</p>
+                            <div class="mt-2 flex gap-2">
+                                <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">{{ routine.category }}</span>
+                                {% if routine.time %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">⏰ {{ routine.time }}</span>{% endif %}
+                            </div>
+                        </div>
+                        <button onclick="completeRoutine({{ routine.id }})" 
+                                class="complete-btn {% if routine.id in completed_ids %}bg-green-500{% else %}bg-gray-300{% endif %} text-white px-6 py-3 rounded-lg font-bold hover:shadow-lg transition-all"
+                                id="btn-{{ routine.id }}">
+                            {% if routine.id in completed_ids %}✓{% else %}Done{% endif %}
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div>
+                <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg sticky top-4">
+                    <div class="text-center mb-4">
+                        <div class="text-6xl mb-2 heartbeat-{{ nurse.heartbeat_speed }}">
+                            {% if nurse.nurse_avatar == 'heart' %}💙
+                            {% elif nurse.nurse_avatar == 'star' %}⭐
+                            {% elif nurse.nurse_avatar == 'flower' %}🌸
+                            {% elif nurse.nurse_avatar == 'sparkle' %}✨
+                            {% else %}💙{% endif %}
+                        </div>
+                        <p class="text-sm text-gray-600" id="nurse-message">
+                            Keep going! You're doing great today! 💪
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="addRoutineModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full m-4">
+        <h3 class="text-2xl font-bold mb-4">Add New Routine</h3>
+        <div class="space-y-4">
+            <input type="text" id="routineTitle" placeholder="Title" class="w-full px-4 py-2 border-2 rounded-lg">
+            <textarea id="routineDesc" placeholder="Description" class="w-full px-4 py-2 border-2 rounded-lg" rows="2"></textarea>
+            <select id="routineCategory" class="w-full px-4 py-2 border-2 rounded-lg">
+                <option value="medicine">💊 Medicine</option>
+                <option value="hydration">💧 Hydration</option>
+                <option value="sleep">😴 Sleep</option>
+                <option value="exercise">🏃 Exercise</option>
+                <option value="breathing">🧘 Breathing</option>
+                <option value="other">📌 Other</option>
+            </select>
+            <input type="time" id="routineTime" class="w-full px-4 py-2 border-2 rounded-lg">
+            <div class="flex gap-4">
+                <button onclick="closeModal()" class="flex-1 bg-gray-300 px-4 py-2 rounded-lg">Cancel</button>
+                <button onclick="addRoutine()" class="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg font-bold">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showAddRoutineModal() {
+    document.getElementById('addRoutineModal').classList.remove('hidden');
+    document.getElementById('addRoutineModal').classList.add('flex');
+}
+
+function closeModal() {
+    document.getElementById('addRoutineModal').classList.add('hidden');
+}
+
+async function addRoutine() {
+    const data = {
+        title: document.getElementById('routineTitle').value,
+        description: document.getElementById('routineDesc').value,
+        category: document.getElementById('routineCategory').value,
+        time: document.getElementById('routineTime').value
+    };
+    
+    const response = await fetch('/api/add-routine', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+    
+    if (response.ok) {
+        location.reload();
+    }
+}
+
+async function completeRoutine(routineId) {
+    const btn = document.getElementById('btn-' + routineId);
+    const response = await fetch('/api/complete-routine/' + routineId, {
+        method: 'POST'
+    });
+    
+    if (response.ok) {
+        const data = await response.json();
+        if (data.celebrate) {
+            btn.classList.add('bg-green-500');
+            btn.textContent = '✓';
+            showCelebration(btn);
+            showNotification('Great job! 🎉', 'success');
+        }
+    }
+}
+</script>
+{% endblock %}

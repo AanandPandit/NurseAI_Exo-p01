@@ -1,0 +1,33 @@
+<nav class="bg-white/80 backdrop-blur rounded-2xl shadow-lg p-4">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <span class="text-2xl">💙</span>
+            <span class="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-transparent bg-clip-text">NurseAI</span>
+        </div>
+        
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('planner') }}" class="nav-link">Co-Care Planner</a>
+            <a href="{{ url_for('first_aid') }}" class="nav-link">First-Aid</a>
+            <a href="{{ url_for('medical_history') }}" class="nav-link">Medical History</a>
+            <a href="{{ url_for('reflection') }}" class="nav-link">Reflection</a>
+            <a href="{{ url_for('settings') }}" class="nav-link">Settings</a>
+            <a href="{{ url_for('replit_auth.logout') }}" class="nav-link text-red-600">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<style>
+.nav-link {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s;
+    font-weight: 600;
+}
+
+.nav-link:hover {
+    background: linear-gradient(to right, #9333ea, #ec4899);
+    color: white;
+    transform: translateY(-2px);
+}
+</style>

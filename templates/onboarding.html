@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-white/80 backdrop-blur rounded-3xl shadow-2xl p-8">
+        <div id="step1" class="onboarding-step">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4 animate-pulse">👋</div>
+                <h2 class="text-3xl font-bold mb-2">Let's Get to Know Each Other</h2>
+                <p class="text-gray-600">This isn't just setup – we're forming a bond</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">What should I call you?</label>
+                    <input type="text" id="name" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your name">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">Gender</label>
+                        <select id="gender" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                            <option value="">Select</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                            <option value="prefer-not-to-say">Prefer not to say</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-bold mb-2">Age</label>
+                        <input type="number" id="age" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your age">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Date of Birth</label>
+                    <input type="date" id="dob" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Contact Number</label>
+                    <input type="tel" id="contact" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your phone number">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Address</label>
+                    <textarea id="address" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" rows="2" placeholder="Your address"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Emergency Contact</label>
+                    <input type="tel" id="emergency_contact" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Emergency contact number">
+                </div>
+                
+                <button onclick="nextStep()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-lg font-bold text-lg hover:shadow-xl transform hover:scale-105 transition-all">
+                    Continue
+                </button>
+            </div>
+        </div>
+        
+        <div id="step2" class="onboarding-step hidden">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4">💙</div>
+                <h2 class="text-3xl font-bold mb-2">Now, Let's Create Your AI Nurse</h2>
+                <p class="text-gray-600">This companion will grow and adapt with you</p>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">What would you like to name your nurse?</label>
+                    <input type="text" id="nurse_name" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="e.g., Luna, Alex, Care" value="NurseAI">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Choose an avatar</label>
+                    <div class="grid grid-cols-5 gap-4">
+                        <button onclick="selectAvatar('heart')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="heart">💙</button>
+                        <button onclick="selectAvatar('star')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="star">⭐</button>
+                        <button onclick="selectAvatar('flower')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="flower">🌸</button>
+                        <button onclick="selectAvatar('sparkle')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sparkle">✨</button>
+                        <button onclick="selectAvatar('sun')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sun">🌞</button>
+                    </div>
+                    <input type="hidden" id="nurse_avatar" value="heart">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">How should your nurse talk to you?</label>
+                    <select id="tone_preference" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <option value="warm">Warm & Gentle</option>
+                        <option value="cheerful">Cheerful & Upbeat</option>
+                        <option value="calm">Calm & Soothing</option>
+                        <option value="motivating">Motivating & Energetic</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2">Care style preference</label>
+                    <select id="care_style" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <option value="balanced">Balanced - Mix of support & accountability</option>
+                        <option value="supportive">Supportive - Gentle encouragement</option>
+                        <option value="strict">Strict - Firm accountability</option>
+                    </select>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button onclick="prevStep()" class="flex-1 bg-gray-300 text-gray-700 py-4 rounded-lg font-bold hover:bg-gray-400 transition-all">
+                        Back
+                    </button>
+                    <button onclick="completeOnboarding()" class="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-lg font-bold hover:shadow-xl transform hover:scale-105 transition-all">
+                        Meet My Nurse! 🎉
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentStep = 1;
+
+function nextStep() {
+    if (currentStep === 1) {
+        const name = document.getElementById('name').value;
+        if (!name) {
+            alert('Please enter your name');
+            return;
+        }
+        document.getElementById('step1').classList.add('hidden');
+        document.getElementById('step2').classList.remove('hidden');
+        currentStep = 2;
+    }
+}
+
+function prevStep() {
+    if (currentStep === 2) {
+        document.getElementById('step2').classList.add('hidden');
+        document.getElementById('step1').classList.remove('hidden');
+        currentStep = 1;
+    }
+}
+
+function selectAvatar(avatar) {
+    document.querySelectorAll('.avatar-btn').forEach(btn => {
+        btn.classList.remove('border-purple-500', 'bg-purple-50');
+    });
+    event.target.closest('.avatar-btn').classList.add('border-purple-500', 'bg-purple-50');
+    document.getElementById('nurse_avatar').value = avatar;
+}
+
+async function completeOnboarding() {
+    const data = {
+        name: document.getElementById('name').value,
+        gender: document.getElementById('gender').value,
+        age: parseInt(document.getElementById('age').value),
+        dob: document.getElementById('dob').value,
+        contact: document.getElementById('contact').value,
+        address: document.getElementById('address').value,
+        emergency_contact: document.getElementById('emergency_contact').value,
+        nurse_name: document.getElementById('nurse_name').value,
+        nurse_avatar: document.getElementById('nurse_avatar').value,
+        tone_preference: document.getElementById('tone_preference').value,
+        care_style: document.getElementById('care_style').value
+    };
+    
+    const response = await fetch('/api/complete-onboarding', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+    
+    if (response.ok) {
+        window.location.href = '/dashboard';
+    }
+}
+
+document.querySelectorAll('.avatar-btn')[0].click();
+</script>
+{% endblock %}

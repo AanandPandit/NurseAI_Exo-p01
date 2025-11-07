@@ -1,0 +1,394 @@
+from flask import session, render_template, request, jsonify, redirect, url_for
+from flask_login import current_user
+from app import app, db
+from replit_auth import require_login, make_replit_blueprint
+from models import User, NurseProfile, UserMood, Routine, RoutineCompletion, MedicalHistory, WeeklyReflection, ChatMessage
+from ai_helpers import get_nurse_greeting, get_nurse_response, get_medical_info, generate_weekly_insight, get_quote_of_day
+from datetime import datetime, date, timedelta
+from werkzeug.utils import secure_filename
+import os
+import json
+
+app.register_blueprint(make_replit_blueprint(), url_prefix="/auth")
+
+@app.before_request
+def make_session_permanent():
+    session.permanent = True
+
+@app.route('/')
+def index():
+    if current_user.is_authenticated:
+        if not current_user.onboarding_completed:
+            return redirect(url_for('onboarding'))
+        return redirect(url_for('dashboard'))
+    return render_template('landing.html')
+
+@app.route('/onboarding')
+@require_login
+def onboarding():
+    if current_user.onboarding_completed:
+        return redirect(url_for('dashboard'))
+    return render_template('onboarding.html', user=current_user)
+
+@app.route('/api/complete-onboarding', methods=['POST'])
+@require_login
+def complete_onboarding():
+    data = request.json
+    
+    current_user.name = data.get('name')
+    current_user.gender = data.get('gender')
+    current_user.age = data.get('age')
+    current_user.dob = datetime.strptime(data.get('dob'), '%Y-%m-%d').date() if data.get('dob') else None
+    current_user.contact = data.get('contact')
+    current_user.address = data.get('address')
+    current_user.emergency_contact = data.get('emergency_contact')
+    current_user.onboarding_completed = True
+    
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    if not nurse:
+        nurse = NurseProfile(user_id=current_user.id)
+    
+    nurse.nurse_name = data.get('nurse_name', 'NurseAI')
+    nurse.nurse_avatar = data.get('nurse_avatar', 'default')
+    nurse.care_style = data.get('care_style', 'balanced')
+    nurse.tone_preference = data.get('tone_preference', 'warm')
+    
+    db.session.add(nurse)
+    db.session.commit()
+    
+    return jsonify({'success': True})
+
+@app.route('/dashboard')
+@require_login
+def dashboard():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    if not nurse:
+        return redirect(url_for('onboarding'))
+    
+    today = date.today()
+    routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
+    
+    completed_today = db.session.query(RoutineCompletion).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date == today
+    ).count()
+    
+    total_routines = len(routines)
+    completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
+    
+    co_care_score = int(nurse.energy_level * 0.8 + completion_rate * 0.2)
+    
+    recent_mood = UserMood.query.filter_by(user_id=current_user.id).order_by(UserMood.created_at.desc()).first()
+    
+    quote = get_quote_of_day()
+    
+    return render_template('dashboard.html', 
+                         user=current_user,
+                         nurse=nurse,
+                         co_care_score=co_care_score,
+                         completed_today=completed_today,
+                         total_routines=total_routines,
+                         recent_mood=recent_mood,
+                         quote=quote)
+
+@app.route('/api/update-mood', methods=['POST'])
+@require_login
+def update_mood():
+    data = request.json
+    mood = UserMood(
+        user_id=current_user.id,
+        mood=data.get('mood'),
+        mood_emoji=data.get('emoji'),
+        note=data.get('note', '')
+    )
+    db.session.add(mood)
+    
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    if nurse:
+        mood_map = {
+            'amazing': ('happy', 90, 'fast'),
+            'good': ('happy', 80, 'normal'),
+            'okay': ('neutral', 70, 'normal'),
+            'bad': ('concerned', 60, 'slow'),
+            'terrible': ('sad', 50, 'slow')
+        }
+        nurse_mood, energy, heartbeat = mood_map.get(data.get('mood'), ('neutral', 70, 'normal'))
+        nurse.current_mood = nurse_mood
+        nurse.energy_level = energy
+        nurse.heartbeat_speed = heartbeat
+    
+    db.session.commit()
+    
+    return jsonify({'success': True, 'nurse_mood': nurse.current_mood})
+
+@app.route('/planner')
+@require_login
+def planner():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
+    
+    today = date.today()
+    completed_ids = [c.routine_id for c in RoutineCompletion.query.filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date == today
+    ).all()]
+    
+    return render_template('planner.html', user=current_user, nurse=nurse, routines=routines, completed_ids=completed_ids)
+
+@app.route('/api/add-routine', methods=['POST'])
+@require_login
+def add_routine():
+    data = request.json
+    routine = Routine(
+        user_id=current_user.id,
+        title=data.get('title'),
+        description=data.get('description', ''),
+        category=data.get('category'),
+        time=data.get('time'),
+        frequency=data.get('frequency', 'daily')
+    )
+    db.session.add(routine)
+    db.session.commit()
+    
+    return jsonify({'success': True, 'routine_id': routine.id})
+
+@app.route('/api/complete-routine/<int:routine_id>', methods=['POST'])
+@require_login
+def complete_routine(routine_id):
+    today = date.today()
+    
+    existing = RoutineCompletion.query.filter_by(
+        routine_id=routine_id,
+        user_id=current_user.id,
+        date=today
+    ).first()
+    
+    if not existing:
+        completion = RoutineCompletion(
+            routine_id=routine_id,
+            user_id=current_user.id,
+            date=today
+        )
+        db.session.add(completion)
+        
+        nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+        if nurse and nurse.energy_level < 95:
+            nurse.energy_level = min(95, nurse.energy_level + 2)
+            if nurse.energy_level > 80:
+                nurse.current_mood = 'happy'
+                nurse.heartbeat_speed = 'fast'
+        
+        db.session.commit()
+        
+        return jsonify({'success': True, 'celebrate': True})
+    
+    return jsonify({'success': True, 'celebrate': False})
+
+@app.route('/first-aid')
+@require_login
+def first_aid():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(50).all()
+    messages.reverse()
+    
+    return render_template('first_aid.html', user=current_user, nurse=nurse, messages=messages)
+
+@app.route('/api/chat', methods=['POST'])
+@require_login
+def chat():
+    data = request.json
+    user_message = data.get('message')
+    is_emergency = data.get('emergency', False)
+    
+    user_chat = ChatMessage(
+        user_id=current_user.id,
+        role='user',
+        content=user_message,
+        is_emergency=is_emergency
+    )
+    db.session.add(user_chat)
+    
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    
+    if is_emergency:
+        nurse.heartbeat_speed = 'fast'
+        db.session.commit()
+    
+    recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
+    recent_messages.reverse()
+    
+    messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
+    messages.append({'role': 'user', 'content': user_message})
+    
+    if 'medical' in user_message.lower() or 'symptom' in user_message.lower():
+        response_text = get_medical_info(user_message)
+    else:
+        response_text = get_nurse_response(messages, nurse, is_emergency)
+    
+    ai_chat = ChatMessage(
+        user_id=current_user.id,
+        role='assistant',
+        content=response_text,
+        is_emergency=is_emergency
+    )
+    db.session.add(ai_chat)
+    db.session.commit()
+    
+    return jsonify({'response': response_text})
+
+@app.route('/medical-history')
+@require_login
+def medical_history():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    records = MedicalHistory.query.filter_by(user_id=current_user.id).order_by(MedicalHistory.created_at.desc()).all()
+    
+    return render_template('medical_history.html', user=current_user, nurse=nurse, records=records)
+
+@app.route('/api/add-medical-record', methods=['POST'])
+@require_login
+def add_medical_record():
+    title = request.form.get('title')
+    description = request.form.get('description', '')
+    reflection = request.form.get('reflection', '')
+    
+    file_path = None
+    if 'file' in request.files:
+        file = request.files['file']
+        if file.filename:
+            filename = secure_filename(file.filename)
+            file_path = os.path.join(app.config['UPLOAD_FOLDER'], f"{current_user.id}_{datetime.now().timestamp()}_{filename}")
+            file.save(file_path)
+    
+    record = MedicalHistory(
+        user_id=current_user.id,
+        title=title,
+        description=description,
+        file_path=file_path,
+        reflection=reflection
+    )
+    db.session.add(record)
+    db.session.commit()
+    
+    return jsonify({'success': True})
+
+@app.route('/reflection')
+@require_login
+def reflection():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    reflections = WeeklyReflection.query.filter_by(user_id=current_user.id).order_by(WeeklyReflection.created_at.desc()).all()
+    
+    return render_template('reflection.html', user=current_user, nurse=nurse, reflections=reflections)
+
+@app.route('/api/generate-insight', methods=['POST'])
+@require_login
+def generate_insight():
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    
+    routines_completed = db.session.query(RoutineCompletion).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date >= week_start
+    ).count()
+    
+    moods = UserMood.query.filter(
+        UserMood.user_id == current_user.id,
+        UserMood.created_at >= week_start
+    ).all()
+    
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    
+    user_data = {
+        'routines_completed': routines_completed,
+        'moods': [m.mood for m in moods],
+        'co_care_score': nurse.energy_level
+    }
+    
+    insight = generate_weekly_insight(user_data, nurse)
+    
+    return jsonify({'insight': insight})
+
+@app.route('/api/save-reflection', methods=['POST'])
+@require_login
+def save_reflection():
+    data = request.json
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    
+    reflection = WeeklyReflection.query.filter_by(
+        user_id=current_user.id,
+        week_start=week_start
+    ).first()
+    
+    if not reflection:
+        reflection = WeeklyReflection(
+            user_id=current_user.id,
+            week_start=week_start
+        )
+    
+    reflection.user_reflection = data.get('user_reflection')
+    reflection.ai_insight = data.get('ai_insight')
+    reflection.co_care_score = data.get('co_care_score', 50)
+    
+    db.session.add(reflection)
+    db.session.commit()
+    
+    return jsonify({'success': True})
+
+@app.route('/api/update-nurse-preferences', methods=['POST'])
+@require_login
+def update_nurse_preferences():
+    data = request.json
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    
+    if nurse:
+        if 'emoji_level' in data:
+            nurse.emoji_level = data['emoji_level']
+        if 'strictness_level' in data:
+            nurse.strictness_level = data['strictness_level']
+        if 'tone_preference' in data:
+            nurse.tone_preference = data['tone_preference']
+        
+        db.session.commit()
+        return jsonify({'success': True})
+    
+    return jsonify({'success': False})
+
+@app.route('/settings')
+@require_login
+def settings():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    return render_template('settings.html', user=current_user, nurse=nurse)
+
+@app.route('/api/update-profile', methods=['POST'])
+@require_login
+def update_profile():
+    data = request.json
+    
+    if 'name' in data:
+        current_user.name = data['name']
+    if 'contact' in data:
+        current_user.contact = data['contact']
+    if 'address' in data:
+        current_user.address = data['address']
+    if 'emergency_contact' in data:
+        current_user.emergency_contact = data['emergency_contact']
+    if 'language' in data:
+        current_user.language = data['language']
+    
+    db.session.commit()
+    return jsonify({'success': True})
+
+@app.route('/api/nurse-greeting', methods=['GET'])
+@require_login
+def nurse_greeting():
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    recent_mood = UserMood.query.filter_by(user_id=current_user.id).order_by(UserMood.created_at.desc()).first()
+    
+    greeting = get_nurse_greeting(
+        current_user.name or current_user.first_name or "friend",
+        nurse.nurse_name,
+        nurse.tone_preference,
+        recent_mood.mood if recent_mood else None
+    )
+    
+    return jsonify({'greeting': greeting})
