@@ -204,7 +204,7 @@ def dashboard():
         except:
             pass
     
-    return render_template('dashboard.html', 
+    return render_template('dashboard_traditional.html', 
                          user=current_user,
                          nurse=nurse,
                          co_care_score=co_care_score,
@@ -494,7 +494,7 @@ def planner():
     
     routines_sorted = sorted(routines, key=sort_key)
     
-    return render_template('planner.html', 
+    return render_template('planner_traditional.html', 
                          user=current_user, 
                          nurse=nurse, 
                          routines=routines_sorted, 
@@ -608,7 +608,7 @@ def first_aid():
     messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(50).all()
     messages.reverse()
     
-    return render_template('first_aid.html', user=current_user, nurse=nurse, messages=messages)
+    return render_template('first_aid_traditional.html', user=current_user, nurse=nurse, messages=messages)
 
 @app.route('/api/chat', methods=['POST'])
 @require_login
@@ -662,7 +662,7 @@ def medical_history():
     nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
     records = MedicalHistory.query.filter_by(user_id=current_user.id).order_by(MedicalHistory.created_at.desc()).all()
     
-    return render_template('medical_history.html', user=current_user, nurse=nurse, records=records)
+    return render_template('medical_history_traditional.html', user=current_user, nurse=nurse, history_records=records, today=date.today().strftime('%Y-%m-%d'))
 
 @app.route('/api/add-medical-record', methods=['POST'])
 @require_login
@@ -742,7 +742,7 @@ def reflection():
     nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
     reflections = WeeklyReflection.query.filter_by(user_id=current_user.id).order_by(WeeklyReflection.created_at.desc()).all()
     
-    return render_template('reflection.html', user=current_user, nurse=nurse, reflections=reflections)
+    return render_template('reflection_traditional.html', user=current_user, nurse=nurse, reflections=reflections, today=date.today().strftime('%Y-%m-%d'))
 
 @app.route('/api/generate-insight', methods=['POST'])
 @require_login
@@ -822,7 +822,7 @@ def update_nurse_preferences():
 @require_login
 def settings():
     nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
-    return render_template('settings.html', user=current_user, nurse=nurse)
+    return render_template('settings_traditional.html', user=current_user, nurse=nurse)
 
 @app.route('/api/update-profile', methods=['POST'])
 @require_login

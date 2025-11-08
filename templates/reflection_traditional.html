@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include 'nav_traditional.html' %}
+
+<div class="trad-container" data-tour="reflections">
+    <div class="trad-panel">
+        <div class="trad-panel-header">
+            📔 Weekly Health Reflections & AI Insights
+        </div>
+        <div class="trad-panel-body">
+            <div style="font-size: 12px; color: var(--trad-text-medium);">
+                Track your weekly health journey with AI-powered insights
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add New Reflection -->
+    <div class="trad-panel">
+        <div class="trad-panel-header">
+            Create New Weekly Reflection
+        </div>
+        <div class="trad-panel-body">
+            <form id="reflectionForm">
+                <div class="trad-form-group">
+                    <label class="trad-label trad-label-required">Week Ending Date</label>
+                    <input type="date" id="weekDate" class="trad-input" value="{{ today }}">
+                </div>
+                <div class="trad-form-group">
+                    <label class="trad-label trad-label-required">Your Reflection</label>
+                    <textarea id="reflectionContent" class="trad-textarea" rows="6" 
+                              placeholder="How was your health this week? What went well? What challenges did you face? Any patterns you noticed?"></textarea>
+                </div>
+                <button type="button" onclick="submitReflection()" class="trad-button trad-button-primary">
+                    Submit & Get AI Insights
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Past Reflections -->
+    <div class="trad-panel">
+        <div class="trad-panel-header">
+            Previous Reflections
+        </div>
+        <div class="trad-panel-body" style="padding: 0;">
+            <table class="trad-table">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Date</th>
+                        <th>Your Reflection</th>
+                        <th>AI Insights</th>
+                        <th style="width: 80px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reflection in reflections %}
+                    <tr>
+                        <td style="font-size: 11px; font-weight: 600;">{{ reflection.week_date.strftime('%m/%d/%Y') if reflection.week_date else '' }}</td>
+                        <td style="font-size: 11px; max-width: 300px;">
+                            {{ reflection.reflection[:100] + '...' if reflection.reflection and reflection.reflection|length > 100 else reflection.reflection }}
+                        </td>
+                        <td style="font-size: 11px; color: var(--trad-text-medium); max-width: 300px;">
+                            {{ reflection.ai_insights[:100] + '...' if reflection.ai_insights and reflection.ai_insights|length > 100 else reflection.ai_insights or 'Processing...' }}
+                        </td>
+                        <td>
+                            <button onclick="viewReflection({{ reflection.id }})" class="trad-button" style="width: 100%; padding: 4px 6px; font-size: 11px;">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not reflections %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 24px; color: var(--trad-text-medium); font-style: italic;">
+                            No reflections yet. Create your first weekly reflection above.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- View Reflection Modal -->
+<div id="viewReflectionModal" class="trad-modal-overlay" style="display: none;">
+    <div class="trad-modal" style="max-width: 700px;">
+        <div class="trad-modal-header">Weekly Reflection Details</div>
+        <div class="trad-modal-body" id="reflectionViewContent">
+            <!-- Content will be loaded here -->
+        </div>
+        <div class="trad-modal-footer">
+            <button onclick="closeReflectionModal()" class="trad-button trad-button-primary">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+async function submitReflection() {
+    const date = document.getElementById('weekDate').value;
+    const content = document.getElementById('reflectionContent').value.trim();
+    
+    if (!content) {
+        alert('Please enter your reflection');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/add-reflection', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({week_date: date, reflection: content})
+        });
+        
+        if (response.ok) {
+            alert('Reflection saved! AI insights are being generated...');
+            document.getElementById('reflectionContent').value = '';
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            alert('Failed to save reflection. Please try again.');
+        }
+    } catch (error) {
+        console.error('Error submitting reflection:', error);
+        alert('An error occurred. Please try again.');
+    }
+}
+
+async function viewReflection(id) {
+    try {
+        const response = await fetch(`/api/reflection/${id}`);
+        const data = await response.json();
+        
+        if (data.reflection) {
+            const r = data.reflection;
+            const content = `
+                <div class="trad-form-group">
+                    <label class="trad-label">Week Ending</label>
+                    <div style="padding: 8px; background: #F8F8F8; border: 1px solid var(--trad-border-grey); font-size: 12px;">
+                        ${r.week_date}
+                    </div>
+                </div>
+                <div class="trad-form-group">
+                    <label class="trad-label">Your Reflection</label>
+                    <div style="padding: 12px; background: #F8F8F8; border: 1px solid var(--trad-border-grey); font-size: 12px; line-height: 1.6; white-space: pre-wrap;">
+                        ${r.reflection}
+                    </div>
+                </div>
+                <div class="trad-form-group">
+                    <label class="trad-label">AI-Generated Insights</label>
+                    <div style="padding: 12px; background: #E3F2FD; border: 1px solid var(--trad-primary-blue); font-size: 12px; line-height: 1.6; white-space: pre-wrap;">
+                        ${r.ai_insights || 'Insights are being generated...'}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('reflectionViewContent').innerHTML = content;
+            document.getElementById('viewReflectionModal').style.display = 'flex';
+        }
+    } catch (error) {
+        console.error('Error viewing reflection:', error);
+        alert('Failed to load reflection details.');
+    }
+}
+
+function closeReflectionModal() {
+    document.getElementById('viewReflectionModal').style.display = 'none';
+}
+</script>
+
+{% endblock %}
