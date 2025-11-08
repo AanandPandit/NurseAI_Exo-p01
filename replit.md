@@ -40,3 +40,56 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **PostgreSQL:** Primary database for all application data.
 - **Replit Auth:** Integrated for user authentication.
 - **marked.js:** Used for rendering Markdown in chat messages.
+## Latest Feature Updates (Nov 8, 2025 - Part 2)
+
+### 1. Dashboard Emotion Selection System
+- ✅ **"How Are You Feeling Today?" Section**
+  - 10 emotion buttons with Material Icons and text labels
+  - Emotions: Happy, Sad, Anxious, Calm, Energetic, Tired, Frustrated, Excited, Worried, Content
+  - Interactive hover effects with elevation and gradient backgrounds
+  - Click animation with visual feedback
+  
+- ✅ **Human-like Nurse Emotional Responses**
+  - Nurse adapts mood, energy level, and heartbeat based on user's emotion
+  - Personalized empathetic messages for each emotion:
+    - Happy: Nurse becomes joyful (85 energy, fast heartbeat)
+    - Sad: Nurse shows concern (55 energy, slow heartbeat)
+    - Anxious: Nurse offers reassurance (65 energy, fast heartbeat)
+    - Calm: Nurse becomes peaceful (70 energy, slow heartbeat)
+    - Energetic: Nurse gets excited (95 energy, fast heartbeat)
+    - Tired: Nurse becomes sleepy (40 energy, slow heartbeat)
+    - Frustrated: Nurse shows understanding (60 energy, fast heartbeat)
+    - Excited: Nurse shares excitement (90 energy, fast heartbeat)
+    - Worried: Nurse offers support (50 energy, normal heartbeat)
+    - Content: Nurse feels satisfied (75 energy, normal heartbeat)
+  - Creates genuine emotional connection between user and AI companion
+
+### 2. Clean AI Responses (Citation Removal)
+- ✅ **Removed Citation Markers from All AI Responses**
+  - Strips [1], [2], [3] citation markers from Perplexity API responses
+  - Applied to all AI functions:
+    - Dashboard personalized greetings
+    - First-aid chat responses
+    - Medical information queries
+    - Weekly reflection insights
+  - Preserves all formatting: newlines, indentation, markdown structure
+  - Makes responses more human-readable and natural
+  - Implemented via `remove_citations()` helper function in ai_helpers.py
+
+### 3. Enhanced Tour Visibility
+- ✅ **Dramatically Improved Onboarding Tour Appearance**
+  - Darker backdrop (85% opacity) for better element contrast
+  - Pulsing highlight animation on focused tour elements
+  - Gradient tooltip backgrounds:
+    - Light mode: White to light purple gradient
+    - Dark mode: Dark gray to purple gradient
+  - Enhanced typography:
+    - Larger, bolder titles (1.35rem, weight 800)
+    - Text shadows for better readability
+    - Improved body text size (1.05rem) and line height
+  - Better button styling:
+    - Gradient backgrounds with shadows
+    - Hover effects with elevation
+    - Clear visual hierarchy (Skip, Previous, Next)
+  - Full light/dark theme support with optimized colors
+  - Improved spacing and padding throughout tour tooltips
