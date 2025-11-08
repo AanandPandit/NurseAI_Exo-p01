@@ -2,10 +2,16 @@
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             {% if nurse and nurse.nurse_avatar %}
-            <div class="nurse-avatar-heartbeat">
-                <img src="{{ url_for('static', filename='assets/nurse/avatars/' + nurse.nurse_avatar) }}" 
-                     alt="{{ nurse.nurse_name }}" 
-                     class="w-10 h-10 rounded-full object-cover">
+            <div class="flex items-center gap-2">
+                <div class="nurse-avatar-heartbeat">
+                    <img src="{{ url_for('static', filename='assets/nurse/avatars/' + nurse.nurse_avatar) }}" 
+                         alt="{{ nurse.nurse_name }}" 
+                         class="w-10 h-10 rounded-full object-cover">
+                </div>
+                <img src="{{ url_for('static', filename='assets/nurse/animations/heart-beat.gif') }}" 
+                     alt="Heartbeat" 
+                     class="w-6 h-6"
+                     title="{{ nurse.heartbeat_speed|capitalize }} Heartbeat">
             </div>
             {% else %}
             <span class="material-symbols-outlined text-3xl text-purple-600">favorite</span>
@@ -24,8 +30,8 @@
                 <span class="nav-text">Dashboard</span>
             </a>
             <a href="{{ url_for('planner') }}" class="nav-link">
-                <span class="material-symbols-outlined nav-icon">notifications</span>
-                <span class="nav-text">Reminders</span>
+                <span class="material-symbols-outlined nav-icon">event_note</span>
+                <span class="nav-text">Planner</span>
             </a>
             <a href="{{ url_for('first_aid') }}" class="nav-link">
                 <span class="material-symbols-outlined nav-icon">medical_services</span>

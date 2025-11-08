@@ -405,3 +405,60 @@ def get_quote_of_day():
     ]
     import random
     return random.choice(quotes)
+
+
+def get_daily_health_quote(nurse_name, total_routines, completed_today):
+    """Generate a personalized daily motivational health quote"""
+    if not PERPLEXITY_API_KEY:
+        print("ERROR: PERPLEXITY_API_KEY not found in environment")
+        return "Every day is a new opportunity to care for yourself! 💪✨"
+    
+    prompt = f"""You are {nurse_name}, a caring AI nurse companion. 
+The user has {total_routines} health routines and has completed {completed_today} today.
+
+Generate ONE short, warm, motivational health quote (1 sentence, max 15 words) to encourage them.
+Make it personal, uplifting, and health-focused. Include one emoji at the end.
+Just return the quote directly, no explanations."""
+    
+    try:
+        url = "https://api.perplexity.ai/chat/completions"
+        
+        payload = {
+            "model": "sonar",
+            "messages": [
+                {"role": "user", "content": prompt}
+            ],
+            "temperature": 0.8,
+            "max_tokens": 50
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(url, json=payload, headers=headers, timeout=15)
+        
+        if response.status_code == 200:
+            result = response.json()
+            if 'choices' in result and len(result['choices']) > 0:
+                content = result['choices'][0]['message']['content'].strip()
+                content = remove_citations(content)
+                # Remove quotes if AI wrapped the quote in them
+                content = content.strip('"').strip("'")
+                return content
+            else:
+                print(f"ERROR: No choices in Perplexity response: {result}")
+                return "Every small step counts towards a healthier you! 💪"
+        else:
+            print(f"ERROR: Perplexity API returned status {response.status_code}: {response.text}")
+            return "Your health journey matters - keep going! ✨"
+            
+    except requests.exceptions.Timeout:
+        print("ERROR: Perplexity API request timed out")
+        return "Take it one day at a time - you're doing great! 🌟"
+    except Exception as e:
+        print(f"ERROR in get_daily_health_quote: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return "Progress, not perfection - you've got this! 💚"

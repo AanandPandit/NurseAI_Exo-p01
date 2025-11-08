@@ -398,63 +398,63 @@ def select_emotion():
             'nurse_emotion': 'Happy',
             'nurse_mood': 'joyful',
             'energy': 85,
-            'heartbeat': 'fast',
+            'heartbeat': 'normal',
             'message': f"I'm so happy to see you feeling good! Your joy makes my day brighter! 😊"
         },
         'sad': {
             'nurse_emotion': 'Worried',
             'nurse_mood': 'concerned',
             'energy': 55,
-            'heartbeat': 'slow',
+            'heartbeat': 'normal',
             'message': f"I'm here for you. It's okay to feel sad sometimes. Let's work through this together. 💙"
         },
         'anxious': {
             'nurse_emotion': 'Worried',
             'nurse_mood': 'concerned',
             'energy': 65,
-            'heartbeat': 'fast',
+            'heartbeat': 'stressing',
             'message': f"I can feel your anxiety. Let's take a deep breath together. I'm right here with you. 🤗"
         },
         'calm': {
             'nurse_emotion': 'Calm',
             'nurse_mood': 'peaceful',
             'energy': 70,
-            'heartbeat': 'slow',
+            'heartbeat': 'normal',
             'message': f"Your calm energy is beautiful! I'm feeling peaceful too. Let's keep this serenity. 🧘"
         },
         'energetic': {
             'nurse_emotion': 'Energetic',
             'nurse_mood': 'excited',
             'energy': 95,
-            'heartbeat': 'fast',
+            'heartbeat': 'normal',
             'message': f"Wow! Your energy is contagious! I'm feeling pumped up too! Let's make today amazing! ⚡"
         },
         'tired': {
             'nurse_emotion': 'Sleepy',
             'nurse_mood': 'tired',
             'energy': 40,
-            'heartbeat': 'slow',
+            'heartbeat': 'normal',
             'message': f"I can tell you're tired. Rest is important, dear. Let me help you recharge. 😴"
         },
         'frustrated': {
             'nurse_emotion': 'Frustrated',
             'nurse_mood': 'frustrated',
             'energy': 60,
-            'heartbeat': 'fast',
+            'heartbeat': 'stressing',
             'message': f"I understand your frustration. It's okay to feel this way. I'm here to support you. 💪"
         },
         'excited': {
             'nurse_emotion': 'Excited',
             'nurse_mood': 'thrilled',
             'energy': 90,
-            'heartbeat': 'fast',
+            'heartbeat': 'normal',
             'message': f"Your excitement is infectious! I'm thrilled for you! Let's celebrate this moment! 🎉"
         },
         'worried': {
             'nurse_emotion': 'Worried',
             'nurse_mood': 'concerned',
             'energy': 50,
-            'heartbeat': 'normal',
+            'heartbeat': 'stressing',
             'message': f"I feel your worry. Remember, I'm here to help you navigate through this. You're not alone. 🌸"
         },
         'content': {
@@ -550,6 +550,11 @@ def planner():
     
     routines_sorted = sorted(routines, key=sort_key)
     
+    # Generate daily motivational health quote
+    from ai_helpers import get_daily_health_quote
+    nurse_name = nurse.nurse_name if nurse else 'NurseAI'
+    health_quote = get_daily_health_quote(nurse_name, len(routines), len(completed_ids))
+    
     return render_template('planner.html', 
                          user=current_user, 
                          nurse=nurse, 
@@ -557,7 +562,8 @@ def planner():
                          completed_ids=completed_ids,
                          total_completed_count=total_completed_count,
                          missed_today_count=missed_today_count,
-                         coming_reminders_count=coming_reminders_count)
+                         coming_reminders_count=coming_reminders_count,
+                         health_quote=health_quote)
 
 @app.route('/api/add-routine', methods=['POST'])
 @require_login
@@ -681,7 +687,7 @@ def chat():
     nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
     
     if is_emergency:
-        nurse.heartbeat_speed = 'fast'
+        nurse.heartbeat_speed = 'stressing'
     
     recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
     recent_messages.reverse()

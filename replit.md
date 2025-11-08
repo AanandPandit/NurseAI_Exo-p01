@@ -44,9 +44,21 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Missed Reminder Database Tracking:** A new `MissedReminder` table logs when routines pass their scheduled time without completion.
 - **AI Text Formatting:** Client-side markdown-to-HTML conversion for AI-generated content (bold, italic, line breaks, bullet points).
 - **7-Day Activity Trend Lines:** SVG-based multi-line chart showing completed (green), coming (blue), and missed (red) metrics over 7 days with normalized coordinate system, responsive scaling, interactive hover tooltips, y-axis scale labels, and smart padding to prevent clipping.
+- **Heartbeat States:** Two physiological states - "normal" (60-100 bpm, calm/positive emotions) and "stressing" (100+ bpm, anxious/emergency states).
+- **Positive-First Emotion System:** Emotion determination algorithm prioritized to default to positive states (happy, calm, energetic) with higher thresholds for negative emotions.
+- **AI-Generated Daily Health Quote:** Personalized motivational quote displayed in planner using Perplexity AI's "sonar" model, contextually generated based on nurse name and user's routine progress.
 
 ## External Dependencies
-- **Perplexity AI:** Exclusively used for all AI features (personalized greetings, chat responses, medical information, weekly insights, symptom analysis) using the `sonar` model and `PERPLEXITY_API_KEY`.
+- **Perplexity AI:** Exclusively used for all AI features (personalized greetings, chat responses, medical information, weekly insights, symptom analysis, daily health quotes) using three models:
+  - `sonar` - General queries, greetings, emotion tips, daily health quotes
+  - `sonar-pro` - Complex medical information, emergency responses, weekly insights
+  - `sonar-deep-research` - Comprehensive research (reserved for future use)
 - **PostgreSQL:** Primary database for all application data.
 - **Replit Auth:** Integrated for user authentication.
 - **marked.js:** Used for rendering Markdown in chat messages.
+
+## Recent Changes (Nov 8, 2025)
+- Replaced heartbeat terminology from "fast/slow" to "normal/stressing" for more accurate physiological representation
+- Refactored emotion determination logic to favor positive emotional states with higher thresholds for negative emotions
+- Added AI-generated daily health quote feature in planner using Perplexity AI
+- Default nurse emotion now "happy" instead of "calm" for more welcoming experience

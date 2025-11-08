@@ -17,7 +17,7 @@ EMOTIONS = {
         "trigger": "User maintains multi-day streaks",
         "behavior": "Celebratory and enthusiastic, highlights achievements",
         "energy_range": (70, 100),
-        "heartbeat": "fast"
+        "heartbeat": "normal"
     },
     "worried": {
         "label": "Worried",
@@ -27,7 +27,7 @@ EMOTIONS = {
         "trigger": "User misses 3+ routines in a row",
         "behavior": "Gentle reminders with extra care and concern",
         "energy_range": (40, 60),
-        "heartbeat": "fast"
+        "heartbeat": "stressing"
     },
     "sad": {
         "label": "Sad",
@@ -37,7 +37,7 @@ EMOTIONS = {
         "trigger": "User reports negative mood multiple times",
         "behavior": "Extra compassionate, offers emotional support",
         "energy_range": (20, 40),
-        "heartbeat": "slow"
+        "heartbeat": "normal"
     },
     "energetic": {
         "label": "Energetic",
@@ -47,7 +47,7 @@ EMOTIONS = {
         "trigger": "High user engagement and activity",
         "behavior": "Dynamic and motivating, suggests new challenges",
         "energy_range": (80, 100),
-        "heartbeat": "fast"
+        "heartbeat": "normal"
     },
     "angry": {
         "label": "Frustrated",
@@ -57,7 +57,7 @@ EMOTIONS = {
         "trigger": "User consistently ignores health advice",
         "behavior": "Firm but loving, emphasizes importance of self-care",
         "energy_range": (50, 70),
-        "heartbeat": "fast"
+        "heartbeat": "stressing"
     },
     "calm": {
         "label": "Calm",
@@ -77,7 +77,7 @@ EMOTIONS = {
         "trigger": "Low engagement or late night activity",
         "behavior": "Gentle and understanding, encourages rest",
         "energy_range": (10, 30),
-        "heartbeat": "slow"
+        "heartbeat": "normal"
     },
     "excited": {
         "label": "Excited",
@@ -87,7 +87,7 @@ EMOTIONS = {
         "trigger": "User starts new health goals or routines",
         "behavior": "Enthusiastic and encouraging, celebrates new beginnings",
         "energy_range": (70, 90),
-        "heartbeat": "fast"
+        "heartbeat": "normal"
     },
     "disappointed": {
         "label": "Disappointed",
@@ -114,37 +114,37 @@ def determine_emotion(user_stats):
     
     completion_rate = completed_today / max(total_routines, 1)
     
+    # Default to positive emotions unless there's a strong reason not to
     if streak >= 7 and completion_rate >= 0.8:
         return "proud"
-    
-    if missed_count >= 3:
-        return "worried"
-    
-    if recent_mood in ['sad', 'anxious', 'depressed'] and missed_count > 1:
-        return "sad"
-    
-    if engagement_level >= 80 and completed_today >= 3:
-        return "energetic"
-    
-    if missed_count >= 5 and engagement_level < 30:
-        return "angry"
-    
-    if streak >= 1 and streak <= 3 and user_stats.get('new_routine', False):
-        return "excited"
-    
-    if streak >= 5 and completed_today == 0:
-        return "disappointed"
-    
-    if engagement_level <= 20 or (user_stats.get('late_night', False)):
-        return "sleepy"
-    
-    if completion_rate >= 0.5 and completion_rate < 0.8:
-        return "calm"
     
     if completion_rate >= 0.8:
         return "happy"
     
-    return "calm"
+    if engagement_level >= 80 and completed_today >= 2:
+        return "energetic"
+    
+    if streak >= 1 and user_stats.get('new_routine', False):
+        return "excited"
+    
+    if completion_rate >= 0.4:
+        return "calm"
+    
+    # Only show negative emotions for significant issues
+    if missed_count >= 5 and engagement_level < 30:
+        return "worried"
+    
+    if recent_mood in ['sad', 'anxious'] and missed_count >= 3:
+        return "sad"
+    
+    if streak >= 5 and completed_today == 0:
+        return "disappointed"
+    
+    if engagement_level <= 15:
+        return "sleepy"
+    
+    # Default to happy for general positive state
+    return "happy"
 
 def get_all_emotions():
     return EMOTIONS

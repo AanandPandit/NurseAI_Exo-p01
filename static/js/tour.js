@@ -26,7 +26,7 @@ const TOUR_STEPS = [
     {
         target: '[href="/planner"]',
         title: 'Co-Care Planner 📋',
-        content: 'Create and manage your health routines together. Medicine reminders, hydration goals, sleep tracking—all in one place.',
+        content: 'Create and manage your health routines together. Set reminders for medications, hydration, exercise, and more!',
         position: 'bottom'
     },
     {
@@ -42,16 +42,23 @@ const TOUR_STEPS = [
         position: 'bottom'
     },
     {
+        target: '.nav-profile-btn',
+        title: 'Your Profile Menu 👤',
+        content: 'Click here to access your profile, reflections, and settings. Let me show you!',
+        position: 'left',
+        action: 'open_profile'
+    },
+    {
         target: '[href="/reflection"]',
         title: 'Co-Reflection & Growth 🌱',
-        content: 'Weekly check-ins where you and your nurse reflect on progress, set goals, and teach preferences.',
-        position: 'bottom'
+        content: 'Weekly journaling where you and your nurse reflect on your health journey, set goals, and track emotional patterns.',
+        position: 'left'
     },
     {
         target: '[href="/settings"]',
         title: 'Settings ⚙️',
-        content: 'Customize your nurse\'s personality, change language (English/Hindi), and manage your profile.',
-        position: 'bottom'
+        content: 'Customize your nurse\'s personality, avatar, care style, and app preferences to make this experience truly yours.',
+        position: 'left'
     }
 ];
 
@@ -90,8 +97,8 @@ class OnboardingTour {
     showStep() {
         const step = TOUR_STEPS[this.currentStep];
         
-        // If the target is reflection or settings, open the profile dropdown first
-        if (step.target === '[href="/reflection"]' || step.target === '[href="/settings"]') {
+        // Handle profile dropdown opening for profile-related steps
+        if (step.action === 'open_profile' || step.target === '.nav-profile-btn' || step.target === '[href="/reflection"]' || step.target === '[href="/settings"]') {
             const dropdown = document.getElementById('profileDropdown');
             if (dropdown && dropdown.classList.contains('hidden')) {
                 dropdown.classList.remove('hidden');
@@ -223,6 +230,7 @@ class OnboardingTour {
     }
 
     replay() {
+        this.currentStep = 0;
         localStorage.removeItem('tourCompleted');
         this.start(false);
     }

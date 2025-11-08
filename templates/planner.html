@@ -78,8 +78,8 @@
                             <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">favorite</span>
                             {% endif %}
                         </div>
-                        <p class="text-sm text-gray-600" id="nurse-message">
-                            Keep going! You're doing great today! 💪
+                        <p class="text-sm font-medium text-gray-600 text-center leading-relaxed px-2" id="nurse-message">
+                            {{ health_quote if health_quote else "Keep going! You're doing great today! 💪" }}
                         </p>
                     </div>
                 </div>
