@@ -118,54 +118,12 @@ def dashboard():
         return redirect(url_for('onboarding'))
     
     today = date.today()
-    now = datetime.now()
-    current_hour = now.hour
-    current_minute = now.minute
-    
     routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
     
     completed_today = db.session.query(RoutineCompletion).filter(
         RoutineCompletion.user_id == current_user.id,
         RoutineCompletion.date == today
     ).count()
-    
-    # Get completed routine IDs for today
-    completed_routine_ids = [c.routine_id for c in db.session.query(RoutineCompletion.routine_id).filter(
-        RoutineCompletion.user_id == current_user.id,
-        RoutineCompletion.date == today
-    ).all()]
-    
-    # Calculate reminders statistics
-    upcoming_reminders = 0
-    missed_reminders = 0
-    
-    for routine in routines:
-        if routine.reminder_enabled and routine.reminder_time:
-            # Parse reminder time properly
-            if hasattr(routine.reminder_time, 'hour'):
-                # It's a time object
-                reminder_hour = routine.reminder_time.hour
-                reminder_minute = routine.reminder_time.minute
-            else:
-                # It's a string, parse it
-                try:
-                    time_parts = str(routine.reminder_time).split(':')
-                    reminder_hour = int(time_parts[0])
-                    reminder_minute = int(time_parts[1])
-                except:
-                    continue
-            
-            # Check if routine is completed today
-            is_completed = routine.id in completed_routine_ids
-            
-            # If not completed
-            if not is_completed:
-                # Compare times properly
-                if (reminder_hour < current_hour) or (reminder_hour == current_hour and reminder_minute < current_minute):
-                    missed_reminders += 1
-                else:
-                    # Upcoming reminder
-                    upcoming_reminders += 1
     
     total_routines = len(routines)
     completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
@@ -231,9 +189,7 @@ def dashboard():
                          emotion_info=emotion_info,
                          tour_completed=current_user.tour_completed,
                          analytics_data=analytics_data,
-                         nurse_mode_scale=nurse_mode_scale,
-                         upcoming_reminders=upcoming_reminders,
-                         missed_reminders=missed_reminders)
+                         nurse_mode_scale=nurse_mode_scale)
 
 @app.route('/api/update-mood', methods=['POST'])
 @require_login
@@ -398,48 +354,12 @@ def planner():
     routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
     
     today = date.today()
-    now = datetime.now()
-    current_hour = now.hour
-    current_minute = now.minute
-    
     completed_ids = [c.routine_id for c in RoutineCompletion.query.filter(
         RoutineCompletion.user_id == current_user.id,
         RoutineCompletion.date == today
     ).all()]
     
-    # Calculate total completed (all time)
-    total_completed = db.session.query(RoutineCompletion).filter(
-        RoutineCompletion.user_id == current_user.id
-    ).count()
-    
-    # Calculate missed reminders for today
-    missed_today = 0
-    for routine in routines:
-        if routine.reminder_enabled and routine.reminder_time:
-            # Parse reminder time properly
-            if hasattr(routine.reminder_time, 'hour'):
-                reminder_hour = routine.reminder_time.hour
-                reminder_minute = routine.reminder_time.minute
-            else:
-                try:
-                    time_parts = str(routine.reminder_time).split(':')
-                    reminder_hour = int(time_parts[0])
-                    reminder_minute = int(time_parts[1])
-                except:
-                    continue
-            
-            # If reminder time has passed and not completed
-            if routine.id not in completed_ids:
-                if (reminder_hour < current_hour) or (reminder_hour == current_hour and reminder_minute < current_minute):
-                    missed_today += 1
-    
-    return render_template('planner.html', 
-                         user=current_user, 
-                         nurse=nurse, 
-                         routines=routines, 
-                         completed_ids=completed_ids,
-                         total_completed=total_completed,
-                         missed_today=missed_today)
+    return render_template('planner.html', user=current_user, nurse=nurse, routines=routines, completed_ids=completed_ids)
 
 @app.route('/api/add-routine', methods=['POST'])
 @require_login
@@ -628,40 +548,6 @@ def add_medical_record():
     db.session.commit()
     
     return jsonify({'success': True})
-
-@app.route('/api/download-medical-history')
-@require_login
-def download_medical_history():
-    from flask import Response
-    import csv
-    from io import StringIO
-    
-    records = MedicalHistory.query.filter_by(user_id=current_user.id).order_by(MedicalHistory.created_at.desc()).all()
-    
-    # Create CSV in memory
-    output = StringIO()
-    writer = csv.writer(output)
-    
-    # Write header
-    writer.writerow(['Date', 'Title', 'Description', 'Reflection', 'Has Attachment'])
-    
-    # Write records
-    for record in records:
-        writer.writerow([
-            record.created_at.strftime('%Y-%m-%d %H:%M:%S'),
-            record.title,
-            record.description or '',
-            record.reflection or '',
-            'Yes' if record.file_path else 'No'
-        ])
-    
-    # Prepare response
-    output.seek(0)
-    return Response(
-        output.getvalue(),
-        mimetype='text/csv',
-        headers={'Content-Disposition': f'attachment; filename=medical_history_{current_user.id}_{date.today()}.csv'}
-    )
 
 @app.route('/reflection')
 @require_login
