@@ -87,24 +87,39 @@
                 
                 <div>
                     <label class="block text-gray-700 font-bold mb-2">Choose an avatar</label>
-                    <div class="grid grid-cols-5 gap-4">
-                        <button onclick="selectAvatar('heart')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="heart">
-                            <span class="material-symbols-outlined text-purple-600" style="font-size: 48px;">favorite</span>
+                    <div class="grid grid-cols-5 gap-3">
+                        <button onclick="selectAvatar('avatar-1.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-1.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-1.png') }}" alt="Avatar 1" class="w-full h-auto rounded-lg">
                         </button>
-                        <button onclick="selectAvatar('star')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="star">
-                            <span class="material-symbols-outlined text-yellow-500" style="font-size: 48px;">star</span>
+                        <button onclick="selectAvatar('avatar-2.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-2.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-2.png') }}" alt="Avatar 2" class="w-full h-auto rounded-lg">
                         </button>
-                        <button onclick="selectAvatar('flower')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="flower">
-                            <span class="material-symbols-outlined text-pink-500" style="font-size: 48px;">local_florist</span>
+                        <button onclick="selectAvatar('avatar-3.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-3.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-3.png') }}" alt="Avatar 3" class="w-full h-auto rounded-lg">
                         </button>
-                        <button onclick="selectAvatar('sparkle')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sparkle">
-                            <span class="material-symbols-outlined text-blue-500" style="font-size: 48px;">auto_awesome</span>
+                        <button onclick="selectAvatar('avatar-4.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-4.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-4.png') }}" alt="Avatar 4" class="w-full h-auto rounded-lg">
                         </button>
-                        <button onclick="selectAvatar('sun')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sun">
-                            <span class="material-symbols-outlined text-orange-500" style="font-size: 48px;">wb_sunny</span>
+                        <button onclick="selectAvatar('avatar-5.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-5.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-5.png') }}" alt="Avatar 5" class="w-full h-auto rounded-lg">
+                        </button>
+                        <button onclick="selectAvatar('avatar-6.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-6.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-6.png') }}" alt="Avatar 6" class="w-full h-auto rounded-lg">
+                        </button>
+                        <button onclick="selectAvatar('avatar-7.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-7.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-7.png') }}" alt="Avatar 7" class="w-full h-auto rounded-lg">
+                        </button>
+                        <button onclick="selectAvatar('avatar-8.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-8.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-8.png') }}" alt="Avatar 8" class="w-full h-auto rounded-lg">
+                        </button>
+                        <button onclick="selectAvatar('avatar-9.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-9.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-9.png') }}" alt="Avatar 9" class="w-full h-auto rounded-lg">
+                        </button>
+                        <button onclick="selectAvatar('avatar-10.png')" class="avatar-btn p-2 border-2 border-gray-300 rounded-lg hover:border-purple-500 hover:shadow-lg transition-all transform hover:scale-105" data-avatar="avatar-10.png">
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-10.png') }}" alt="Avatar 10" class="w-full h-auto rounded-lg">
                         </button>
                     </div>
-                    <input type="hidden" id="nurse_avatar" value="heart">
+                    <input type="hidden" id="nurse_avatar" value="avatar-1.png">
                 </div>
                 
                 <div>
@@ -153,6 +168,12 @@
 
 .input-error {
     border-color: #dc2626 !important;
+}
+
+.avatar-btn.selected {
+    border-color: #9333ea !important;
+    border-width: 3px;
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.5);
 }
 </style>
 
@@ -284,9 +305,9 @@ function prevStep() {
 
 function selectAvatar(avatar) {
     document.querySelectorAll('.avatar-btn').forEach(btn => {
-        btn.classList.remove('border-purple-500', 'bg-purple-50');
+        btn.classList.remove('selected', 'border-purple-500', 'bg-purple-50');
     });
-    event.target.closest('.avatar-btn').classList.add('border-purple-500', 'bg-purple-50');
+    event.target.closest('.avatar-btn').classList.add('selected', 'border-purple-500', 'bg-purple-50');
     document.getElementById('nurse_avatar').value = avatar;
 }
 
