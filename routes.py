@@ -189,11 +189,18 @@ def dashboard():
     missed_reminders_today = 0
     
     for routine in routines:
-        if routine.id not in completed_routine_ids and routine.reminder_enabled and routine.time:
+        # Skip if already completed today
+        if routine.id in completed_routine_ids:
+            continue
+            
+        # Only count routines that have a time set
+        if routine.time:
             try:
                 routine_time = datetime.strptime(routine.time, '%H:%M').time()
+                # Coming: time is in the future
                 if routine_time > current_time:
                     coming_reminders += 1
+                # Missed: time is in the past and not completed
                 else:
                     missed_reminders_today += 1
             except:

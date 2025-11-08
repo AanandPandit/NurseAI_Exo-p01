@@ -5,17 +5,40 @@ function showCelebration(element) {
     }, 600);
 }
 
-function showNotification(message, type = 'success') {
+function showNotification(message, type = 'success', autoRemove = true, position = 'top') {
     const notification = document.createElement('div');
-    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg ${
-        type === 'success' ? 'bg-green-500' : 'bg-red-500'
-    } text-white z-50`;
+    
+    // Position classes
+    const positionClass = position === 'bottom' ? 'bottom-4 right-4' : 'top-4 right-4';
+    
+    // Type colors
+    let bgColor;
+    switch(type) {
+        case 'success':
+            bgColor = 'bg-green-500';
+            break;
+        case 'error':
+            bgColor = 'bg-red-500';
+            break;
+        case 'info':
+            bgColor = 'bg-blue-500';
+            break;
+        default:
+            bgColor = 'bg-gray-500';
+    }
+    
+    notification.className = `fixed ${positionClass} p-4 rounded-lg shadow-lg ${bgColor} text-white z-50 transition-opacity`;
     notification.textContent = message;
     document.body.appendChild(notification);
     
-    setTimeout(() => {
-        notification.remove();
-    }, 3000);
+    if (autoRemove) {
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+    
+    return notification;
 }
 
 if ('Notification' in window && Notification.permission === 'default') {
