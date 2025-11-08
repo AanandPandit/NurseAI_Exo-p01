@@ -162,34 +162,6 @@
     font-style: italic;
 }
 
-.help-button {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--purple-gradient-start), var(--purple-gradient-end));
-    color: white;
-    border: none;
-    font-size: 28px;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
-    transition: all 0.3s ease;
-    z-index: 999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.help-button:hover {
-    transform: translateY(-4px) scale(1.05);
-    box-shadow: 0 8px 30px rgba(168, 85, 247, 0.5);
-}
-
-.help-button:active {
-    transform: translateY(-2px) scale(1.02);
-}
 
 @keyframes fadeIn {
     from {
@@ -234,13 +206,5 @@
     
     .help-content {
         padding: 16px;
-    }
-    
-    .help-button {
-        width: 56px;
-        height: 56px;
-        font-size: 24px;
-        bottom: 20px;
-        right: 20px;
     }
 }

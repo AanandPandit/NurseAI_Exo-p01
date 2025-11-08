@@ -158,13 +158,16 @@ Each emotion includes:
 - Added server-side image validation (size, type, MIME checking)
 - Images stored to disk (static/uploads/chat_images/) with path references in database
 - Enhanced dashboard UI to display full emotion information
+- **Integrated navbar** - Moved theme switcher and help button into navbar for better UX
+- **Language selector in navbar** - Added quick access to switch between English and Hindi
+- **Responsive navbar** - All items scale properly on mobile devices
 
 ## Pending Enhancements
 
-1. **Interactive Onboarding Tour** - Guided walkthrough for first-time users
-2. **Theme Switcher** - Light/Dark/Dynamic theme options on dashboard
-3. **Help Center** - Quick access to FAQs, app tour, and support
-4. **Image Upload for First-Aid** - Visual diagnosis capability with image analysis
+1. Populate asset folders with actual GIF/SVG animations for emotions
+2. Add voice response capabilities
+3. Implement data export functionality
+4. Add streak tracking with badges
 
 ## Next Steps
 

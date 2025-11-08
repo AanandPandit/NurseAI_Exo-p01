@@ -80,65 +80,6 @@ body {
     border-color: var(--border-color) !important;
 }
 
-.theme-switcher {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 1000;
-}
-
-.theme-toggle {
-    background: var(--card-bg);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 8px;
-    display: flex;
-    gap: 4px;
-    box-shadow: 0 4px 6px var(--card-shadow);
-}
-
-.theme-option {
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.theme-option:hover {
-    background: rgba(168, 85, 247, 0.1);
-    color: var(--accent-purple);
-}
-
-.theme-option.active {
-    background: linear-gradient(135deg, var(--purple-gradient-start), var(--purple-gradient-end));
-    color: white;
-}
-
-.theme-icon {
-    font-size: 18px;
-    margin-right: 4px;
-}
-
-@media (max-width: 640px) {
-    .theme-switcher {
-        top: 10px;
-        right: 10px;
-    }
-    
-    .theme-option span:not(.theme-icon) {
-        display: none;
-    }
-    
-    .theme-option {
-        padding: 8px;
-    }
-}
 
 [data-theme="dark"] .shadow-lg {
     box-shadow: 0 10px 15px -3px var(--card-shadow), 0 4px 6px -2px var(--card-shadow) !important;
