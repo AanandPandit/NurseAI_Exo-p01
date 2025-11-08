@@ -104,6 +104,9 @@
     </div>
 </div>
 
+{% endblock %}
+
+{% block scripts %}
 <script>
 async function updateMood(mood, emoji) {
     const response = await fetch('/api/update-mood', {
@@ -124,6 +127,9 @@ async function loadGreeting() {
 }
 
 loadGreeting();
-startTourIfNeeded({{ 'true' if tour_completed else 'false' }});
+
+if (typeof startTourIfNeeded !== 'undefined') {
+    startTourIfNeeded({{ 'true' if tour_completed else 'false' }});
+}
 </script>
 {% endblock %}

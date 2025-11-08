@@ -26,7 +26,7 @@ def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak
                 "Content-Type": "application/json"
             },
             json={
-                "model": "llama-3.1-sonar-small-128k-online",
+                "model": "sonar",
                 "messages": [
                     {"role": "system", "content": context},
                     {"role": "user", "content": "Greet me warmly"}
@@ -71,7 +71,7 @@ def get_nurse_response(messages, nurse_profile, is_emergency=False):
                 "Content-Type": "application/json"
             },
             json={
-                "model": "llama-3.1-sonar-small-128k-online",
+                "model": "sonar",
                 "messages": chat_messages,
                 "temperature": 0.7,
                 "max_tokens": 500
@@ -95,7 +95,7 @@ def get_medical_info(query):
                 "Content-Type": "application/json"
             },
             json={
-                "model": "llama-3.1-sonar-small-128k-online",
+                "model": "sonar",
                 "messages": [
                     {
                         "role": "system",
@@ -131,7 +131,7 @@ def generate_weekly_insight(user_data, nurse_profile):
                 "Content-Type": "application/json"
             },
             json={
-                "model": "llama-3.1-sonar-small-128k-online",
+                "model": "sonar",
                 "messages": [
                     {"role": "system", "content": context},
                     {"role": "user", "content": "Generate weekly reflection"}

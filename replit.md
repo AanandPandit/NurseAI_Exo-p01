@@ -95,7 +95,7 @@ Each emotion includes:
 **Perplexity AI (Primary Text AI Engine)**
 - ✅ **Fully configured and working**
 - Used for: Personalized greetings, nurse responses, weekly insights, medical information
-- Model: llama-3.1-sonar-small-128k-online
+- Model: sonar (lightweight, cost-effective model)
 - Handles: All text-based AI features
 
 **OpenAI Vision (Image Analysis)**
@@ -136,7 +136,10 @@ Each emotion includes:
 
 ## Recent Changes (Nov 8, 2025)
 
-### Bug Fixes
+### Bug Fixes (Latest Session)
+- ✅ **Fixed database schema** - Added missing columns (current_emotion, tour_completed, image_path)
+- ✅ **Fixed Perplexity API error** - Updated deprecated model name from llama-3.1-sonar-small-128k-online to sonar
+- ✅ **Fixed JavaScript timing issue** - Moved tour initialization to proper script block to prevent "startTourIfNeeded is not defined" error
 - ✅ Fixed logout error - Added null check for replit.token to prevent AttributeError
 
 ### Major Enhancements
