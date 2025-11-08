@@ -190,13 +190,20 @@ def dashboard():
     ).group_by(RoutineCompletion.date).all()
     
     completed_dates = [d[0] for d in completed_count]
+    
+    # Calculate streak: count consecutive days with completions, starting from today
     streak = 0
     for i in range(7):
         check_date = today - timedelta(days=i)
         if check_date in completed_dates:
             streak += 1
         else:
-            break
+            # Only break if this is not the first day (allow today to be incomplete)
+            if i > 0:
+                break
+            # If today has no completions, check if yesterday has completions to start counting
+            elif (today - timedelta(days=1)) not in completed_dates:
+                break
     
     missed_count = 7 - len(completed_dates)
     
@@ -396,13 +403,20 @@ def get_dashboard_stats():
     ).group_by(RoutineCompletion.date).all()
     
     completed_dates = [d[0] for d in completed_count]
+    
+    # Calculate streak: count consecutive days with completions, starting from today
     streak = 0
     for i in range(7):
         check_date = today - timedelta(days=i)
         if check_date in completed_dates:
             streak += 1
         else:
-            break
+            # Only break if this is not the first day (allow today to be incomplete)
+            if i > 0:
+                break
+            # If today has no completions, check if yesterday has completions to start counting
+            elif (today - timedelta(days=1)) not in completed_dates:
+                break
     
     total_routines = len(routines)
     completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
@@ -672,6 +686,7 @@ def planner():
 @require_login
 def add_routine():
     data = request.json
+    current_datetime = datetime.now()
     routine = Routine(
         user_id=current_user.id,
         title=data.get('title'),
@@ -680,7 +695,8 @@ def add_routine():
         time=data.get('time'),
         frequency=data.get('frequency', 'daily'),
         duration=data.get('duration', 'ongoing'),
-        reminder_enabled=data.get('reminder_enabled', True)
+        reminder_enabled=data.get('reminder_enabled', True),
+        created_at=current_datetime
     )
     db.session.add(routine)
     db.session.commit()
