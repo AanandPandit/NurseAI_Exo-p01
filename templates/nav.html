@@ -90,10 +90,69 @@
 </nav>
 
 <style>
+    .nav-profile-container {
+        position: relative;
+    }
+
+    /* Dropdown styling and position fix */
     .profile-dropdown {
         position: absolute !important;
-        z-index: 9999 !important;
+        top: 110%; /* slightly below avatar button */
+        right: 0;
+        width: 230px;
+        background: white;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        z-index: 99999 !important; /* bring above all layers */
     }
+
+    /* hidden state toggle */
+    .profile-dropdown.hidden {
+        display: none !important;
+    }
+
+    /* Optional: ensure dropdown items look clean */
+    .profile-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        color: #333;
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+    .profile-dropdown-item:hover {
+        background: rgba(0, 0, 0, 0.05);
+    }
+
+    .profile-dropdown-divider {
+        height: 1px;
+        background: rgba(0, 0, 0, 0.1);
+        margin: 4px 0;
+    }
+
+    /* Avatar styling */
+    .profile-avatar {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #a855f7, #ec4899);
+        color: white;
+        font-weight: bold;
+    }
+
+    /* Larger avatar in dropdown */
+    .profile-avatar-large {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+    }
+
 .nav-link {
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
