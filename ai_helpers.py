@@ -4,180 +4,247 @@ import requests
 
 PERPLEXITY_API_KEY = os.environ.get("PERPLEXITY_API_KEY")
 
-
-def get_nurse_greeting(user_name,
-                       nurse_name,
-                       nurse_tone,
-                       user_mood=None,
-                       streak_data=None):
+def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak_data=None):
+    """Generate a personalized greeting from the nurse"""
+    if not PERPLEXITY_API_KEY:
+        print("ERROR: PERPLEXITY_API_KEY not found in environment")
+        return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
+    
     context = f"You are {nurse_name}, an emotionally intelligent AI nurse companion. "
     context += f"Speak in a {nurse_tone} tone. "
-
+    
     if user_mood:
         context += f"The user is feeling {user_mood} today. "
-
+    
     if streak_data:
         context += f"User stats: {streak_data}. "
-
+    
     context += f"Generate a warm, personalized greeting for {user_name}. Keep it brief (2-3 sentences)."
-
+    
     try:
-        response = requests.post("https://api.perplexity.ai/chat/completions",
-                                 headers={
-                                     "Authorization":
-                                     f"Bearer {PERPLEXITY_API_KEY}",
-                                     "Content-Type": "application/json"
-                                 },
-                                 json={
-                                     "model":
-                                     "sonar",
-                                     "messages": [{
-                                         "role": "system",
-                                         "content": context
-                                     }, {
-                                         "role": "user",
-                                         "content": "Greet me warmly"
-                                     }],
-                                     "temperature":
-                                     0.7,
-                                     "max_tokens":
-                                     150
-                                 })
-
+        url = "https://api.perplexity.ai/chat/completions"
+        
+        payload = {
+            "model": "sonar",
+            "messages": [
+                {"role": "user", "content": context}
+            ],
+            "temperature": 0.7,
+            "max_tokens": 150
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        
         if response.status_code == 200:
-            data = response.json()
-            return data['choices'][0]['message']['content']
+            result = response.json()
+            if 'choices' in result and len(result['choices']) > 0:
+                return result['choices'][0]['message']['content']
+            else:
+                print(f"ERROR: No choices in Perplexity response: {result}")
+                return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
         else:
+            print(f"ERROR: Perplexity API returned status {response.status_code}: {response.text}")
             return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
+            
+    except requests.exceptions.Timeout:
+        print("ERROR: Perplexity API request timed out")
+        return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
     except Exception as e:
+        print(f"ERROR in get_nurse_greeting: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
 
 
 def get_nurse_response(messages, nurse_profile, is_emergency=False):
-    system_prompt = f"You are {nurse_profile.nurse_name}, an emotionally intelligent AI nurse. "
+    """Get a response from the AI nurse based on conversation history"""
+    if not PERPLEXITY_API_KEY:
+        print("ERROR: PERPLEXITY_API_KEY not found in environment")
+        return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
+    
+    system_prompt = f"You are {nurse_profile.nurse_name}, an emotionally intelligent AI nurse companion. "
     system_prompt += f"Your tone is {nurse_profile.tone_preference}. "
     system_prompt += f"Care style: {nurse_profile.care_style}. "
     system_prompt += f"Current mood: {nurse_profile.current_mood}. "
-
+    
     if nurse_profile.emoji_level == "high":
         system_prompt += "Use emojis frequently. "
     elif nurse_profile.emoji_level == "low":
         system_prompt += "Use minimal emojis. "
-
+    
     if is_emergency:
-        system_prompt += "This is an emergency situation. Be calm, clear, and provide step-by-step guidance. "
+        system_prompt += "This is an emergency situation. Be calm, clear, and provide step-by-step first-aid guidance. "
     else:
-        system_prompt += "Be supportive, caring, and collaborative. "
-
+        system_prompt += "Be supportive, caring, and collaborative. Provide helpful health advice. "
+    
     try:
+        url = "https://api.perplexity.ai/chat/completions"
+        
+        # Build conversation with system prompt first
         chat_messages = [{"role": "system", "content": system_prompt}]
+        
+        # Add conversation history (already formatted as user/assistant messages)
         chat_messages.extend(messages)
-
+        
+        # Select model based on emergency status
         model_to_use = "sonar-pro" if is_emergency else "sonar"
-
-        response = requests.post("https://api.perplexity.ai/chat/completions",
-                                 headers={
-                                     "Authorization":
-                                     f"Bearer {PERPLEXITY_API_KEY}",
-                                     "Content-Type": "application/json"
-                                 },
-                                 json={
-                                     "model": model_to_use,
-                                     "messages": chat_messages,
-                                     "temperature": 0.7,
-                                     "max_tokens": 500
-                                 })
-
+        
+        payload = {
+            "model": model_to_use,
+            "messages": chat_messages,
+            "temperature": 0.7,
+            "max_tokens": 500
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        print(f"DEBUG: Sending request to Perplexity API with model: {model_to_use}")
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        
         if response.status_code == 200:
-            data = response.json()
-            return data['choices'][0]['message']['content']
+            result = response.json()
+            if 'choices' in result and len(result['choices']) > 0:
+                content = result['choices'][0]['message']['content']
+                print(f"DEBUG: Received response from Perplexity API: {content[:100]}...")
+                return content
+            else:
+                print(f"ERROR: No choices in Perplexity response: {result}")
+                return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
         else:
+            print(f"ERROR: Perplexity API returned status {response.status_code}: {response.text}")
             return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
+            
+    except requests.exceptions.Timeout:
+        print("ERROR: Perplexity API request timed out")
+        return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
     except Exception as e:
+        print(f"ERROR in get_nurse_response: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
 
 
 def get_medical_info(query):
+    """Get medical information for a specific query"""
+    if not PERPLEXITY_API_KEY:
+        print("ERROR: PERPLEXITY_API_KEY not found in environment")
+        return "I'm having trouble accessing medical information right now. Please consult a healthcare professional for medical advice."
+    
     try:
-        response = requests.post(
-            "https://api.perplexity.ai/chat/completions",
-            headers={
-                "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
-                "Content-Type": "application/json"
-            },
-            json={
-                "model":
-                "sonar-pro",
-                "messages": [{
-                    "role":
-                    "system",
-                    "content":
-                    "You are a medical information assistant. Provide accurate, factual health information. Always recommend consulting healthcare professionals for serious concerns."
-                }, {
+        url = "https://api.perplexity.ai/chat/completions"
+        
+        payload = {
+            "model": "sonar-pro",
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a medical information assistant. Provide accurate, factual health information. Always recommend consulting healthcare professionals for serious concerns."
+                },
+                {
                     "role": "user",
                     "content": query
-                }],
-                "temperature":
-                0.2,
-                "max_tokens":
-                500
-            })
-
+                }
+            ],
+            "temperature": 0.2,
+            "max_tokens": 500
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        
         if response.status_code == 200:
-            data = response.json()
-            return data['choices'][0]['message']['content']
+            result = response.json()
+            if 'choices' in result and len(result['choices']) > 0:
+                return result['choices'][0]['message']['content']
+            else:
+                print(f"ERROR: No choices in Perplexity response: {result}")
+                return "I'm having trouble accessing medical information right now. Please consult a healthcare professional for medical advice."
         else:
+            print(f"ERROR: Perplexity API returned status {response.status_code}: {response.text}")
             return "I'm having trouble accessing medical information right now. Please consult a healthcare professional for medical advice."
+            
+    except requests.exceptions.Timeout:
+        print("ERROR: Perplexity API request timed out")
+        return "I'm having trouble accessing medical information right now. Please consult a healthcare professional for medical advice."
     except Exception as e:
+        print(f"ERROR in get_medical_info: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return "I'm having trouble accessing medical information right now. Please consult a healthcare professional for medical advice."
 
 
 def generate_weekly_insight(user_data, nurse_profile):
+    """Generate weekly insights based on user activity"""
+    if not PERPLEXITY_API_KEY:
+        print("ERROR: PERPLEXITY_API_KEY not found in environment")
+        return "You've done great this week! Let's keep building on your progress together."
+    
     context = f"As {nurse_profile.nurse_name}, review the user's week: {json.dumps(user_data)}. "
     context += "Provide gentle, supportive insights (3-4 sentences) about their progress and suggestions for next week."
-
+    
     try:
-        response = requests.post("https://api.perplexity.ai/chat/completions",
-                                 headers={
-                                     "Authorization":
-                                     f"Bearer {PERPLEXITY_API_KEY}",
-                                     "Content-Type": "application/json"
-                                 },
-                                 json={
-                                     "model":
-                                     "sonar",
-                                     "messages": [{
-                                         "role": "system",
-                                         "content": context
-                                     }, {
-                                         "role":
-                                         "user",
-                                         "content":
-                                         "Generate weekly reflection"
-                                     }],
-                                     "temperature":
-                                     0.7,
-                                     "max_tokens":
-                                     200
-                                 })
-
+        url = "https://api.perplexity.ai/chat/completions"
+        
+        payload = {
+            "model": "sonar-pro",
+            "messages": [
+                {"role": "user", "content": context}
+            ],
+            "temperature": 0.7,
+            "max_tokens": 200
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        
         if response.status_code == 200:
-            data = response.json()
-            return data['choices'][0]['message']['content']
+            result = response.json()
+            if 'choices' in result and len(result['choices']) > 0:
+                return result['choices'][0]['message']['content']
+            else:
+                print(f"ERROR: No choices in Perplexity response: {result}")
+                return "You've done great this week! Let's keep building on your progress together."
         else:
+            print(f"ERROR: Perplexity API returned status {response.status_code}: {response.text}")
             return "You've done great this week! Let's keep building on your progress together."
+            
+    except requests.exceptions.Timeout:
+        print("ERROR: Perplexity API request timed out")
+        return "You've done great this week! Let's keep building on your progress together."
     except Exception as e:
+        print(f"ERROR in generate_weekly_insight: {str(e)}")
+        import traceback
+        traceback.print_exc()
         return "You've done great this week! Let's keep building on your progress together."
 
 
 def get_quote_of_day():
+    """Return a random motivational quote"""
     quotes = [
         "Small steps every day lead to big changes 🌟",
         "Your health is an investment, not an expense 💙",
-        "Be kind to yourself today 🌸", "Progress, not perfection 🌈",
+        "Be kind to yourself today 🌸",
+        "Progress, not perfection 🌈",
         "You are stronger than you think 💪",
         "Take care of your body, it's the only place you have to live ✨",
-        "Every day is a fresh start 🌅", "Your well-being matters 💚"
+        "Every day is a fresh start 🌅",
+        "Your well-being matters 💚"
     ]
     import random
     return random.choice(quotes)
