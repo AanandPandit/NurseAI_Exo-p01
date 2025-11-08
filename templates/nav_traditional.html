@@ -1,0 +1,129 @@
+<!-- Traditional Navigation Bar (Windows 7 Style) -->
+<div class="trad-navbar">
+    <div class="trad-navbar-logo">
+        {% if nurse and nurse.nurse_avatar %}
+        <img src="{{ url_for('static', filename='assets/nurse/avatars/' + nurse.nurse_avatar) }}" 
+             alt="{{ nurse.nurse_name }}" 
+             class="trad-nurse-avatar">
+        {% endif %}
+        <span>{{ nurse.nurse_name if nurse else 'NurseAI' }}</span>
+    </div>
+    
+    <div class="trad-navbar-menu">
+        <a href="{{ url_for('dashboard') }}" class="trad-navbar-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+        <a href="{{ url_for('planner') }}" class="trad-navbar-item {% if request.endpoint == 'planner' %}active{% endif %}">
+            Reminders
+            {% if reminder_count and reminder_count > 0 %}
+            <span class="trad-status trad-status-warning" style="margin-left: 4px; padding: 2px 6px;">{{ reminder_count }}</span>
+            {% endif %}
+        </a>
+        <a href="{{ url_for('first_aid') }}" class="trad-navbar-item {% if request.endpoint == 'first_aid' %}active{% endif %}">
+            First-Aid
+        </a>
+        <a href="{{ url_for('medical_history') }}" class="trad-navbar-item {% if request.endpoint == 'medical_history' %}active{% endif %}">
+            Medical History
+        </a>
+    </div>
+    
+    <div class="trad-navbar-right">
+        <div id="navDateTimeTrad" class="trad-text-small trad-text-muted" style="margin-right: 12px;"></div>
+        
+        <div class="trad-user-dropdown">
+            <button class="trad-user-button" onclick="toggleTradProfileMenu(event)">
+                <span style="font-weight: 600;">{{ (user.name[:15] + '...' if user.name and user.name|length > 15 else user.name) if (user and user.name) else 'User' }}</span>
+                <span style="font-size: 10px;">▼</span>
+            </button>
+            
+            <div id="tradProfileDropdown" class="trad-dropdown-menu" style="display: none;">
+                <div style="padding: 8px 12px; background: #F8F8F8; border-bottom: 1px solid var(--trad-border-grey);">
+                    <div style="font-weight: 600; font-size: 12px;">{{ user.name if (user and user.name) else 'User' }}</div>
+                    <div style="font-size: 11px; color: var(--trad-text-medium);">{{ user.email if (user and user.email) else '' }}</div>
+                </div>
+                
+                <a href="{{ url_for('reflection') }}" class="trad-dropdown-item">
+                    📔 Weekly Reflections
+                </a>
+                
+                <a href="{{ url_for('settings') }}" class="trad-dropdown-item">
+                    ⚙️ Settings
+                </a>
+                
+                <div class="trad-dropdown-item" style="cursor: default;">
+                    🌐 Language:
+                    <select id="tradLanguage" onchange="updateLanguage(this.value)" style="margin-left: 8px; padding: 2px 4px; font-size: 11px; border: 1px solid var(--trad-border-grey);">
+                        <option value="en" {% if not user or user.language == 'en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if user and user.language == 'hi' %}selected{% endif %}>हिन्दी</option>
+                    </select>
+                </div>
+                
+                <div style="border-top: 1px solid var(--trad-border-grey);"></div>
+                
+                <a href="{{ url_for('replit_auth.logout') }}" class="trad-dropdown-item" style="color: var(--trad-error-red);">
+                    🚪 Logout
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add top spacing for fixed navbar -->
+<div style="height: 60px;"></div>
+
+<script>
+function toggleTradProfileMenu(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('tradProfileDropdown');
+    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('tradProfileDropdown');
+    const button = event.target.closest('.trad-user-button');
+    if (!button && dropdown) {
+        dropdown.style.display = 'none';
+    }
+});
+
+function updateLanguage(lang) {
+    fetch('/api/update-profile', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({language: lang})
+    }).then(() => {
+        location.reload();
+    });
+}
+
+// Update date and time
+function updateTradDateTime() {
+    const now = new Date();
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    const day = days[now.getDay()];
+    const month = months[now.getMonth()];
+    const date = now.getDate();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    
+    const dateTimeStr = `${day}, ${month} ${date}, ${hours}:${minutes}:${seconds} ${ampm}`;
+    
+    const navDateTime = document.getElementById('navDateTimeTrad');
+    if (navDateTime) {
+        navDateTime.textContent = dateTimeStr;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateTradDateTime();
+    setInterval(updateTradDateTime, 1000);
+});
+</script>

@@ -15,8 +15,8 @@
             }
         })();
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/traditional.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/z-index.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
@@ -37,7 +37,7 @@
         }
     </script>
 </head>
-<body class="bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 min-h-screen">
+<body style="background: var(--trad-bg-grey); min-height: 100vh; margin: 0;">
     {% block content %}{% endblock %}
     
     <!-- Reminder Pop-up Modal -->

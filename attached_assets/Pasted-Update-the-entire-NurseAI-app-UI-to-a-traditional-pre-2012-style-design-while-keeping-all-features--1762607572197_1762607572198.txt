@@ -1,0 +1,93 @@
+Update the entire NurseAI app UI to a traditional, pre-2012 style design while keeping all features intact. Apply the following changes across all pages, components, and UI elements:
+
+--------------------------------------
+🎨 OVERALL DESIGN STYLE (Pre-2012 Theme)
+--------------------------------------
+• Adopt a 70% Windows-7 hospital software + 30% Web 2.0 interface style.
+• Use box-based layouts, visible borders, and clear sections.
+• Replace modern rounded UI with slightly rounded or square components.
+• Remove neumorphism and modern gradient glow effects.
+• Use light color tones with low-saturation:
+
+Primary UI Colors:
+- Primary Blue: #4A90E2
+- Sidebar / Panel Blue-Grey: #E8EEF5
+- Background Grey: #F5F7FA
+- Border Grey: #C8C8C8
+- Button Gradient Start: #FFFFFF
+- Button Gradient End: #D9E4F2
+- Text Dark Grey: #2A2A2A
+
+Fonts:
+• Use Segoe UI, Tahoma, or Verdana for a classic pre-2012 software feel.
+• Font size medium, minimal bold, low letter-spacing.
+
+--------------------------------------
+🧱 COMPONENT CHANGES
+--------------------------------------
+NAVIGATION
+• Add a fixed top navigation bar with a soft blue gradient and a small logo.
+• Move Settings, Language, Logout under a User Profile dropdown on the right side of the navbar.
+• Sidebar (if shown on desktop): light grey panels with icons + labels, no hover animations.
+
+BUTTONS
+• Replace modern pill-rounded buttons with rectangular buttons with:
+  – visible border
+  – slight inner shadow
+  – light blue or grey gradient
+
+CARDS / PANELS
+• White background, 1px solid light grey border.
+• Remove heavy shadows. Very subtle 2px shadow only if needed.
+• Headers should have a light blue top bar or underline for separation.
+
+FORMS
+• Inputs with full borders like old medical systems.
+• Label always visible above inputs.
+• Show required field indicator (*) and validate on blur + submit.
+
+TABS
+• Use classic box tabs with borders.
+• Active tab slightly raised with white background.
+
+ICONS & ILLUSTRATIONS
+• Replace modern emoji/UI icons with subtle pixel or flat Web-2.0 icons.
+• Avoid large colorful illustrations – keep professional and minimal.
+
+--------------------------------------
+📍 PAGE-SPECIFIC CHANGES
+--------------------------------------
+DASHBOARD
+• Remove modern animations and gradients.
+• Show info in boxy widgets with a grid layout.
+• Use tabs or collapsible panels to reduce scrolling.
+
+REMINDERS
+• Add a hospital-style table layout for reminders.
+• Status indicators should be small icons (✓, ⚠, ⏰) with text.
+
+NURSE FEELINGS & MOOD
+• Replace big expressive animated elements with small subtle feedback icons or old-style smileys.
+• Keep it functional, less playful.
+
+FIRST-AID PAGE
+• Content appears inside bordered white panels with clear headings and step numbers.
+
+MEDICAL HISTORY
+• Table-style record management UI like traditional EMR systems.
+
+--------------------------------------
+⚙️ FUNCTIONALITY NOTES
+--------------------------------------
+• Keep all existing logic, features, AI integrations, and workflow.
+• Only update the visual style, layout, components, and UX to match pre-2012 traditional style.
+• Maintain full responsiveness but keep the classic boxed layout feel.
+• Do not use animated transitions except very subtle fades.
+
+--------------------------------------
+🔧 OPTIONAL (if theme needs authenticity)
+--------------------------------------
+• Add very soft top-bar gloss effects on navbar and buttons to mimic Windows-7 era.
+• Use light sound feedback or “click” for buttons to enhance the old-software feel.
+
+Apply these UI changes consistently throughout the app without altering core features or flow.

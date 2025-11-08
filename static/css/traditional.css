@@ -1,0 +1,696 @@
+/* ========================================
+   NurseAI Traditional UI Theme (Pre-2012)
+   70% Windows-7 Hospital Software + 30% Web 2.0
+   ======================================== */
+
+:root {
+    /* Traditional Color Palette */
+    --trad-primary-blue: #4A90E2;
+    --trad-sidebar-grey: #E8EEF5;
+    --trad-bg-grey: #F5F7FA;
+    --trad-border-grey: #C8C8C8;
+    --trad-button-start: #FFFFFF;
+    --trad-button-end: #D9E4F2;
+    --trad-text-dark: #2A2A2A;
+    --trad-text-medium: #555555;
+    --trad-text-light: #777777;
+    --trad-success-green: #5FA55A;
+    --trad-warning-yellow: #E8B44C;
+    --trad-error-red: #C85A54;
+    --trad-header-blue: #6FA8DC;
+    --trad-panel-white: #FFFFFF;
+    --trad-hover-blue: #E3F2FD;
+}
+
+/* ========================================
+   GLOBAL STYLES
+   ======================================== */
+
+* {
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif !important;
+}
+
+body {
+    background: var(--trad-bg-grey) !important;
+    color: var(--trad-text-dark) !important;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+}
+
+/* ========================================
+   NAVIGATION BAR (Windows 7 Style)
+   ======================================== */
+
+.trad-navbar {
+    background: linear-gradient(to bottom, #F0F5FB 0%, #C9DBEF 100%) !important;
+    border-bottom: 1px solid #93B4D0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+}
+
+.trad-navbar-logo {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--trad-primary-blue);
+    margin-right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.trad-navbar-logo img {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--trad-border-grey);
+    background: white;
+}
+
+.trad-navbar-menu {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+}
+
+.trad-navbar-item {
+    padding: 6px 12px;
+    color: var(--trad-text-dark);
+    text-decoration: none;
+    font-size: 13px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    background: transparent;
+    transition: all 0.1s ease;
+}
+
+.trad-navbar-item:hover {
+    background: var(--trad-hover-blue);
+    border-color: var(--trad-border-grey);
+}
+
+.trad-navbar-item.active {
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.trad-navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.trad-user-dropdown {
+    position: relative;
+}
+
+.trad-user-button {
+    padding: 5px 10px;
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.trad-user-button:hover {
+    background: var(--trad-hover-blue);
+}
+
+.trad-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 2px;
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+    min-width: 160px;
+    z-index: 1001;
+}
+
+.trad-dropdown-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    border-bottom: 1px solid #F0F0F0;
+    display: block;
+    color: var(--trad-text-dark);
+    text-decoration: none;
+}
+
+.trad-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.trad-dropdown-item:hover {
+    background: var(--trad-hover-blue);
+}
+
+/* ========================================
+   BUTTONS (Windows 7 Style)
+   ======================================== */
+
+.trad-button {
+    background: linear-gradient(to bottom, var(--trad-button-start) 0%, var(--trad-button-end) 100%);
+    border: 1px solid var(--trad-border-grey);
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 2px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: all 0.1s ease;
+}
+
+.trad-button:hover {
+    background: linear-gradient(to bottom, #FFFFFF 0%, #E3F2FD 100%);
+    border-color: var(--trad-primary-blue);
+}
+
+.trad-button:active {
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(to bottom, #D9E4F2 0%, #FFFFFF 100%);
+}
+
+.trad-button-primary {
+    background: linear-gradient(to bottom, #6FA8DC 0%, #4A90E2 100%);
+    color: white;
+    border-color: #3A7BC8;
+}
+
+.trad-button-primary:hover {
+    background: linear-gradient(to bottom, #7FB8EC 0%, #5AA0F2 100%);
+}
+
+.trad-button-success {
+    background: linear-gradient(to bottom, #7BC67C 0%, #5FA55A 100%);
+    color: white;
+    border-color: #4F9551;
+}
+
+.trad-button-danger {
+    background: linear-gradient(to bottom, #D87C76 0%, #C85A54 100%);
+    color: white;
+    border-color: #B84A44;
+}
+
+/* ========================================
+   PANELS & CARDS (Boxy Layout)
+   ======================================== */
+
+.trad-panel {
+    background: var(--trad-panel-white);
+    border: 1px solid var(--trad-border-grey);
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    margin-bottom: 16px;
+}
+
+.trad-panel-header {
+    background: linear-gradient(to bottom, #F7FBFF 0%, #E3EFFA 100%);
+    border-bottom: 1px solid var(--trad-border-grey);
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--trad-text-dark);
+}
+
+.trad-panel-body {
+    padding: 12px;
+}
+
+.trad-widget {
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    padding: 12px;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.trad-widget-title {
+    font-size: 12px;
+    color: var(--trad-text-medium);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.trad-widget-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--trad-text-dark);
+}
+
+/* ========================================
+   FORMS (Traditional Hospital Style)
+   ======================================== */
+
+.trad-form-group {
+    margin-bottom: 16px;
+}
+
+.trad-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--trad-text-dark);
+    margin-bottom: 4px;
+}
+
+.trad-label-required:after {
+    content: ' *';
+    color: var(--trad-error-red);
+}
+
+.trad-input,
+.trad-textarea,
+.trad-select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--trad-border-grey);
+    background: white;
+    font-size: 13px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    border-radius: 2px;
+}
+
+.trad-input:focus,
+.trad-textarea:focus,
+.trad-select:focus {
+    border-color: var(--trad-primary-blue);
+    outline: 1px solid var(--trad-primary-blue);
+}
+
+.trad-input[readonly] {
+    background: #F5F5F5;
+    color: var(--trad-text-medium);
+}
+
+/* ========================================
+   TABLES (EMR/Hospital Style)
+   ======================================== */
+
+.trad-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+}
+
+.trad-table thead {
+    background: linear-gradient(to bottom, #F0F5FB 0%, #E3EFFA 100%);
+    border-bottom: 2px solid var(--trad-border-grey);
+}
+
+.trad-table th {
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--trad-text-dark);
+    border-right: 1px solid var(--trad-border-grey);
+}
+
+.trad-table th:last-child {
+    border-right: none;
+}
+
+.trad-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #E8E8E8;
+    border-right: 1px solid #F0F0F0;
+    font-size: 13px;
+}
+
+.trad-table td:last-child {
+    border-right: none;
+}
+
+.trad-table tbody tr:hover {
+    background: #F8FBFF;
+}
+
+.trad-table tbody tr:nth-child(even) {
+    background: #FAFBFC;
+}
+
+/* ========================================
+   TABS (Classic Box Tabs)
+   ======================================== */
+
+.trad-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--trad-border-grey);
+    margin-bottom: 16px;
+    gap: 2px;
+}
+
+.trad-tab {
+    padding: 8px 16px;
+    background: linear-gradient(to bottom, #E8E8E8 0%, #D0D0D0 100%);
+    border: 1px solid var(--trad-border-grey);
+    border-bottom: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--trad-text-medium);
+    border-radius: 3px 3px 0 0;
+}
+
+.trad-tab:hover {
+    background: linear-gradient(to bottom, #F0F0F0 0%, #E0E0E0 100%);
+}
+
+.trad-tab.active {
+    background: white;
+    color: var(--trad-text-dark);
+    font-weight: 600;
+    border-bottom: 1px solid white;
+    margin-bottom: -1px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ========================================
+   STATUS INDICATORS (Hospital Style)
+   ======================================== */
+
+.trad-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.trad-status-success {
+    background: #E8F5E9;
+    color: #2E7D32;
+    border-color: #81C784;
+}
+
+.trad-status-warning {
+    background: #FFF3E0;
+    color: #E65100;
+    border-color: #FFB74D;
+}
+
+.trad-status-error {
+    background: #FFEBEE;
+    color: #C62828;
+    border-color: #E57373;
+}
+
+.trad-status-info {
+    background: #E3F2FD;
+    color: #1565C0;
+    border-color: #64B5F6;
+}
+
+/* ========================================
+   ICONS (Simple & Functional)
+   ======================================== */
+
+.trad-icon {
+    font-size: 14px;
+    color: var(--trad-text-medium);
+}
+
+.trad-icon-success { color: var(--trad-success-green); }
+.trad-icon-warning { color: var(--trad-warning-yellow); }
+.trad-icon-error { color: var(--trad-error-red); }
+.trad-icon-info { color: var(--trad-primary-blue); }
+
+/* ========================================
+   GRID LAYOUTS
+   ======================================== */
+
+.trad-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.trad-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.trad-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.trad-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 768px) {
+    .trad-grid-2,
+    .trad-grid-3,
+    .trad-grid-4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========================================
+   MODALS (Classic Dialog Style)
+   ======================================== */
+
+.trad-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trad-modal {
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    box-shadow: 3px 3px 8px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: 90%;
+}
+
+.trad-modal-header {
+    background: linear-gradient(to bottom, #6FA8DC 0%, #4A90E2 100%);
+    color: white;
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    border-bottom: 1px solid #3A7BC8;
+}
+
+.trad-modal-body {
+    padding: 16px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.trad-modal-footer {
+    padding: 12px;
+    background: #F5F5F5;
+    border-top: 1px solid var(--trad-border-grey);
+    text-align: right;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.trad-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.trad-section {
+    margin-bottom: 24px;
+}
+
+.trad-divider {
+    height: 1px;
+    background: var(--trad-border-grey);
+    margin: 16px 0;
+}
+
+.trad-text-center { text-align: center; }
+.trad-text-right { text-align: right; }
+.trad-text-muted { color: var(--trad-text-medium); }
+.trad-text-small { font-size: 11px; }
+
+.trad-mt-1 { margin-top: 8px; }
+.trad-mt-2 { margin-top: 16px; }
+.trad-mb-1 { margin-bottom: 8px; }
+.trad-mb-2 { margin-bottom: 16px; }
+.trad-p-1 { padding: 8px; }
+.trad-p-2 { padding: 16px; }
+
+/* ========================================
+   ANIMATIONS (Minimal - Subtle Fades Only)
+   ======================================== */
+
+.trad-fade-in {
+    animation: tradFadeIn 0.2s ease;
+}
+
+@keyframes tradFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* ========================================
+   RESPONSIVE ADJUSTMENTS
+   ======================================== */
+
+@media (max-width: 768px) {
+    .trad-navbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px;
+    }
+    
+    .trad-navbar-menu {
+        width: 100%;
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .trad-panel-body {
+        padding: 8px;
+    }
+}
+
+/* ========================================
+   LANDING PAGE SPECIFIC
+   ======================================== */
+
+.trad-hero {
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    padding: 32px;
+    text-align: center;
+    margin: 24px auto;
+    max-width: 800px;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.trad-hero-title {
+    font-size: 28px;
+    color: var(--trad-primary-blue);
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.trad-hero-subtitle {
+    font-size: 14px;
+    color: var(--trad-text-medium);
+    margin-bottom: 24px;
+}
+
+.trad-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.trad-feature-card {
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    padding: 16px;
+    text-align: center;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.trad-feature-icon {
+    font-size: 32px;
+    color: var(--trad-primary-blue);
+    margin-bottom: 12px;
+}
+
+.trad-feature-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--trad-text-dark);
+    margin-bottom: 8px;
+}
+
+.trad-feature-desc {
+    font-size: 12px;
+    color: var(--trad-text-medium);
+    line-height: 1.5;
+}
+
+/* ========================================
+   NURSE AVATAR (Simplified)
+   ======================================== */
+
+.trad-nurse-avatar {
+    width: 80px;
+    height: 80px;
+    border: 2px solid var(--trad-border-grey);
+    background: white;
+    padding: 4px;
+    box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.trad-nurse-status {
+    font-size: 11px;
+    color: var(--trad-text-medium);
+    margin-top: 4px;
+}
+
+/* ========================================
+   DASHBOARD SPECIFIC
+   ======================================== */
+
+.trad-dashboard-layout {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 16px;
+    margin-top: 60px;
+}
+
+.trad-sidebar {
+    background: var(--trad-sidebar-grey);
+    border: 1px solid var(--trad-border-grey);
+    padding: 12px;
+    height: calc(100vh - 76px);
+    position: sticky;
+    top: 60px;
+}
+
+.trad-main-content {
+    padding: 16px;
+}
+
+@media (max-width: 992px) {
+    .trad-dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+    
+    .trad-sidebar {
+        position: relative;
+        height: auto;
+        top: 0;
+    }
+}
+
+/* Override Tailwind rounded corners for traditional look */
+.rounded-full,
+.rounded-2xl,
+.rounded-xl,
+.rounded-lg {
+    border-radius: 2px !important;
+}
