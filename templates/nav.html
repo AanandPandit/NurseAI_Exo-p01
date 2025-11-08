@@ -1,4 +1,4 @@
-<nav class="bg-white/80 backdrop-blur rounded-2xl shadow-lg p-4">
+<nav class="bg-white/80 backdrop-blur rounded-2xl shadow-lg p-4" style="position: relative; z-index: 1000;">
     <div class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <span class="material-symbols-outlined text-3xl text-purple-600">favorite</span>
@@ -90,7 +90,6 @@
 </nav>
 
 <style>
- 
 .nav-link {
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
@@ -181,7 +180,7 @@
 
 .nav-profile-container {
     position: relative;
-    z-index: 9999;
+    z-index: 99999 !important;
 }
 
 .nav-profile-btn {
@@ -218,7 +217,7 @@
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
     border: 1px solid var(--border-color);
-    z-index: 10000;
+    z-index: 999999 !important;
     animation: dropdownSlide 0.2s ease;
 }
 
