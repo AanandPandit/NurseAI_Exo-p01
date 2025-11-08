@@ -550,6 +550,20 @@ def planner():
     
     routines_sorted = sorted(routines, key=sort_key)
     
+    # Convert routines to dictionaries for JSON serialization
+    routines_data = []
+    for routine in routines_sorted:
+        routines_data.append({
+            'id': routine.id,
+            'title': routine.title,
+            'description': routine.description,
+            'category': routine.category,
+            'time': routine.time,
+            'duration': routine.duration,
+            'reminder_enabled': routine.reminder_enabled,
+            'frequency': routine.frequency
+        })
+    
     # Generate daily motivational health quote
     from ai_helpers import get_daily_health_quote
     nurse_name = nurse.nurse_name if nurse else 'NurseAI'
@@ -558,7 +572,8 @@ def planner():
     return render_template('planner.html', 
                          user=current_user, 
                          nurse=nurse, 
-                         routines=routines_sorted, 
+                         routines=routines_sorted,
+                         routines_data=routines_data,
                          completed_ids=completed_ids,
                          total_completed_count=total_completed_count,
                          missed_today_count=missed_today_count,
