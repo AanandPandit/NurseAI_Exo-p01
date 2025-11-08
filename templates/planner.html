@@ -61,20 +61,44 @@
 </div>
 
 <div id="addRoutineModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-2xl p-8 max-w-md w-full m-4">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full m-4 max-h-[90vh] overflow-y-auto">
         <h3 class="text-2xl font-bold mb-4">Add New Routine</h3>
         <div class="space-y-4">
             <input type="text" id="routineTitle" placeholder="Title" class="w-full px-4 py-2 border-2 rounded-lg">
             <textarea id="routineDesc" placeholder="Description" class="w-full px-4 py-2 border-2 rounded-lg" rows="2"></textarea>
-            <select id="routineCategory" class="w-full px-4 py-2 border-2 rounded-lg">
+            
+            <select id="routineCategory" class="w-full px-4 py-2 border-2 rounded-lg" onchange="toggleCustomCategory()">
                 <option value="medicine">💊 Medicine</option>
                 <option value="hydration">💧 Hydration</option>
                 <option value="sleep">😴 Sleep</option>
                 <option value="exercise">🏃 Exercise</option>
                 <option value="breathing">🧘 Breathing</option>
-                <option value="other">📌 Other</option>
+                <option value="nutrition">🥗 Nutrition</option>
+                <option value="meditation">🧘‍♀️ Meditation</option>
+                <option value="vitamins">💊 Vitamins</option>
+                <option value="other">📌 Other (Custom)</option>
             </select>
-            <input type="time" id="routineTime" class="w-full px-4 py-2 border-2 rounded-lg">
+            
+            <input type="text" id="customCategory" placeholder="Enter custom category" class="w-full px-4 py-2 border-2 rounded-lg hidden">
+            
+            <input type="time" id="routineTime" placeholder="Time" class="w-full px-4 py-2 border-2 rounded-lg">
+            
+            <select id="routineDuration" class="w-full px-4 py-2 border-2 rounded-lg">
+                <option value="ongoing">Ongoing (No end date)</option>
+                <option value="7 days">7 Days</option>
+                <option value="14 days">14 Days</option>
+                <option value="1 month">1 Month</option>
+                <option value="2 months">2 Months</option>
+                <option value="3 months">3 Months</option>
+                <option value="6 months">6 Months</option>
+                <option value="1 year">1 Year</option>
+            </select>
+            
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="reminderEnabled" checked class="w-5 h-5">
+                <span>Enable reminder notifications</span>
+            </label>
+            
             <div class="flex gap-4">
                 <button onclick="closeModal()" class="flex-1 bg-gray-300 px-4 py-2 rounded-lg">Cancel</button>
                 <button onclick="addRoutine()" class="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-2 rounded-lg font-bold">Add</button>
@@ -91,15 +115,51 @@ function showAddRoutineModal() {
 
 function closeModal() {
     document.getElementById('addRoutineModal').classList.add('hidden');
+    // Reset form
+    document.getElementById('routineTitle').value = '';
+    document.getElementById('routineDesc').value = '';
+    document.getElementById('routineCategory').value = 'medicine';
+    document.getElementById('customCategory').classList.add('hidden');
+    document.getElementById('routineTime').value = '';
+}
+
+function toggleCustomCategory() {
+    const category = document.getElementById('routineCategory').value;
+    const customInput = document.getElementById('customCategory');
+    
+    if (category === 'other') {
+        customInput.classList.remove('hidden');
+    } else {
+        customInput.classList.add('hidden');
+    }
 }
 
 async function addRoutine() {
+    let category = document.getElementById('routineCategory').value;
+    
+    // Use custom category if "other" is selected
+    if (category === 'other') {
+        const customCat = document.getElementById('customCategory').value.trim();
+        if (!customCat) {
+            alert('Please enter a custom category');
+            return;
+        }
+        category = customCat;
+    }
+    
     const data = {
         title: document.getElementById('routineTitle').value,
         description: document.getElementById('routineDesc').value,
-        category: document.getElementById('routineCategory').value,
-        time: document.getElementById('routineTime').value
+        category: category,
+        time: document.getElementById('routineTime').value,
+        duration: document.getElementById('routineDuration').value,
+        reminder_enabled: document.getElementById('reminderEnabled').checked
     };
+    
+    if (!data.title) {
+        alert('Please enter a title');
+        return;
+    }
     
     const response = await fetch('/api/add-routine', {
         method: 'POST',
@@ -123,26 +183,13 @@ async function completeRoutine(routineId) {
         if (data.celebrate) {
             btn.classList.add('bg-green-500');
             btn.innerHTML = '<span class="material-symbols-outlined">check</span>';
-            showCelebration();
+            
+            // Use notification system for celebration
+            if (window.notificationSystem) {
+                window.notificationSystem.showCelebration('happy');
+            }
         }
     }
-}
-
-function showCelebration() {
-    // Create celebration overlay
-    const overlay = document.createElement('div');
-    overlay.className = 'fixed inset-0 flex items-center justify-center z-50 pointer-events-none';
-    overlay.innerHTML = `
-        <img src="{{ url_for('static', filename='assets/nurse/animations/congratulations.gif') }}" 
-             alt="Congratulations!" 
-             class="w-64 h-64 celebration-animation">
-    `;
-    document.body.appendChild(overlay);
-    
-    // Remove after animation
-    setTimeout(() => {
-        overlay.remove();
-    }, 3000);
 }
 
 function showNotification(message, type) {

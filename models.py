@@ -84,6 +84,8 @@ class Routine(db.Model):
     category = db.Column(db.String, nullable=False)
     time = db.Column(db.String, nullable=True)
     frequency = db.Column(db.String, default="daily")
+    duration = db.Column(db.String, nullable=True)  # e.g., "7 days", "2 weeks", "ongoing"
+    reminder_enabled = db.Column(db.Boolean, default=True)
     
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.now)

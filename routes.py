@@ -164,7 +164,19 @@ def dashboard():
     
     co_care_score = int(nurse.energy_level * 0.8 + completion_rate * 0.2)
     
-    quote = get_quote_of_day()
+    # Prepare 7-day analytics data
+    analytics_data = []
+    for i in range(6, -1, -1):  # Last 7 days, oldest to newest
+        day = today - timedelta(days=i)
+        day_count = next((count for date, count in completed_count if date == day), 0)
+        analytics_data.append({
+            'date': day.strftime('%a'),  # Day name (Mon, Tue, etc)
+            'count': day_count,
+            'is_today': (day == today)
+        })
+    
+    # Calculate nurse mode (1-10 scale based on energy level)
+    nurse_mode_scale = max(1, min(10, round(nurse.energy_level / 10)))
     
     return render_template('dashboard.html', 
                          user=current_user,
@@ -172,10 +184,12 @@ def dashboard():
                          co_care_score=co_care_score,
                          completed_today=completed_today,
                          total_routines=total_routines,
+                         streak=streak,
                          recent_mood=recent_mood,
                          emotion_info=emotion_info,
                          tour_completed=current_user.tour_completed,
-                         quote=quote)
+                         analytics_data=analytics_data,
+                         nurse_mode_scale=nurse_mode_scale)
 
 @app.route('/api/update-mood', methods=['POST'])
 @require_login
@@ -238,7 +252,9 @@ def add_routine():
         description=data.get('description', ''),
         category=data.get('category'),
         time=data.get('time'),
-        frequency=data.get('frequency', 'daily')
+        frequency=data.get('frequency', 'daily'),
+        duration=data.get('duration', 'ongoing'),
+        reminder_enabled=data.get('reminder_enabled', True)
     )
     db.session.add(routine)
     db.session.commit()
