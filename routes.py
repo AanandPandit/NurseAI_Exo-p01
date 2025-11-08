@@ -2,7 +2,7 @@ from flask import session, render_template, request, jsonify, redirect, url_for,
 from flask_login import current_user
 from app import app, db
 from replit_auth import require_login, make_replit_blueprint
-from models import User, NurseProfile, UserMood, Routine, RoutineCompletion, MedicalHistory, WeeklyReflection, ChatMessage
+from models import User, NurseProfile, UserMood, Routine, RoutineCompletion, MissedReminder, MedicalHistory, WeeklyReflection, ChatMessage
 from ai_helpers import get_nurse_greeting, get_nurse_response, get_medical_info, generate_weekly_insight, get_quote_of_day
 from emotions import determine_emotion, get_emotion_info, get_all_emotions
 from datetime import datetime, date, timedelta
@@ -201,8 +201,28 @@ def dashboard():
             # Missed: time is now or in the past and not completed
             else:
                 missed_reminders_today += 1
+                # Log missed reminder if not already logged today
+                existing_log = MissedReminder.query.filter_by(
+                    routine_id=routine.id,
+                    user_id=current_user.id,
+                    date=today
+                ).first()
+                if not existing_log:
+                    missed_log = MissedReminder(
+                        routine_id=routine.id,
+                        user_id=current_user.id,
+                        scheduled_time=routine.time,
+                        date=today
+                    )
+                    db.session.add(missed_log)
         except:
             pass
+    
+    # Commit any missed reminder logs
+    try:
+        db.session.commit()
+    except:
+        db.session.rollback()
     
     return render_template('dashboard.html', 
                          user=current_user,
@@ -252,8 +272,28 @@ def get_dashboard_stats():
                 coming_reminders += 1
             else:
                 missed_reminders_today += 1
+                # Log missed reminder if not already logged today
+                existing_log = MissedReminder.query.filter_by(
+                    routine_id=routine.id,
+                    user_id=current_user.id,
+                    date=today
+                ).first()
+                if not existing_log:
+                    missed_log = MissedReminder(
+                        routine_id=routine.id,
+                        user_id=current_user.id,
+                        scheduled_time=routine.time,
+                        date=today
+                    )
+                    db.session.add(missed_log)
         except:
             pass
+    
+    # Commit any missed reminder logs
+    try:
+        db.session.commit()
+    except:
+        db.session.rollback()
     
     # Calculate streak
     last_7_days = [(today - timedelta(days=i)) for i in range(7)]

@@ -104,6 +104,19 @@ class RoutineCompletion(db.Model):
     routine = db.relationship(Routine, backref='completions')
     user = db.relationship(User)
 
+class MissedReminder(db.Model):
+    __tablename__ = 'missed_reminders'
+    id = db.Column(db.Integer, primary_key=True)
+    routine_id = db.Column(db.Integer, db.ForeignKey(Routine.id))
+    user_id = db.Column(db.String, db.ForeignKey(User.id))
+    
+    scheduled_time = db.Column(db.String, nullable=False)  # 24-hour format HH:MM
+    missed_at = db.Column(db.DateTime, default=datetime.now)
+    date = db.Column(db.Date, nullable=False)
+    
+    routine = db.relationship(Routine, backref='missed_reminders')
+    user = db.relationship(User, backref='missed_reminders')
+
 class MedicalHistory(db.Model):
     __tablename__ = 'medical_history'
     id = db.Column(db.Integer, primary_key=True)
