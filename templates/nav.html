@@ -46,7 +46,7 @@
                     <span class="profile-avatar">{{ (user.name[0]|upper) if (user and user.name) else '👤' }}</span>
                 </button>
                 
-                <div id="profileDropdown" class="profile-dropdown hidden">
+                <div id="profileDropdown" class="profile-dropdown hidden" style="opacity:0;">
                     <div class="profile-dropdown-header">
                         <div class="profile-avatar-large">{{ (user.name[0]|upper) if (user and user.name) else '👤' }}</div>
                         <div class="profile-info">
