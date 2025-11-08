@@ -296,6 +296,17 @@ def chat():
     if not user_message or not user_message.strip():
         return jsonify({'error': 'Message is required'}), 400
     
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    
+    if is_emergency:
+        nurse.heartbeat_speed = 'fast'
+    
+    recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
+    recent_messages.reverse()
+    
+    messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
+    messages.append({'role': 'user', 'content': user_message})
+    
     user_chat = ChatMessage(
         user_id=current_user.id,
         role='user',
@@ -304,18 +315,6 @@ def chat():
     )
     
     db.session.add(user_chat)
-    
-    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
-    
-    if is_emergency:
-        nurse.heartbeat_speed = 'fast'
-        db.session.commit()
-    
-    recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
-    recent_messages.reverse()
-    
-    messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
-    messages.append({'role': 'user', 'content': user_message})
     
     if 'medical' in user_message.lower() or 'symptom' in user_message.lower():
         response_text = get_medical_info(user_message)
