@@ -361,11 +361,11 @@
         // Update badge immediately
         setTimeout(updateReminderBadge, 2000);
         
-        // Then check every 30 seconds
+        // Then check every 10 seconds for more accurate real-time alerts
         reminderCheckInterval = setInterval(() => {
             checkForReminders();
             updateReminderBadge();
-        }, 30000);
+        }, 10000); // 10 seconds for better real-time accuracy
     }
     </script>
     

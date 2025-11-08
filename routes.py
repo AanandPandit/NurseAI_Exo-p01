@@ -603,6 +603,40 @@ def add_medical_record():
     
     return jsonify({'success': True})
 
+@app.route('/api/download-medical-history')
+@require_login
+def download_medical_history():
+    from flask import Response
+    import csv
+    from io import StringIO
+    
+    records = MedicalHistory.query.filter_by(user_id=current_user.id).order_by(MedicalHistory.created_at.desc()).all()
+    
+    # Create CSV in memory
+    output = StringIO()
+    writer = csv.writer(output)
+    
+    # Write header
+    writer.writerow(['Date', 'Title', 'Description', 'Reflection', 'Has Attachment'])
+    
+    # Write records
+    for record in records:
+        writer.writerow([
+            record.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            record.title,
+            record.description or '',
+            record.reflection or '',
+            'Yes' if record.file_path else 'No'
+        ])
+    
+    # Prepare response
+    output.seek(0)
+    return Response(
+        output.getvalue(),
+        mimetype='text/csv',
+        headers={'Content-Disposition': f'attachment; filename=medical_history_{current_user.id}_{date.today()}.csv'}
+    )
+
 @app.route('/reflection')
 @require_login
 def reflection():
