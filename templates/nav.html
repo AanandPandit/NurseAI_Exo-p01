@@ -211,7 +211,7 @@
 
 .profile-dropdown {
     opacity: 0;
-    position: fixed !important; 
+    position: absolute;
     top: calc(100% + 12px);
     right: 0;
     width: 280px;
@@ -385,25 +385,10 @@
 </style>
 
 <script>
-    function toggleProfileMenu(event) {
-        event.stopPropagation(); // stop click from bubbling up
-        const dropdown = document.getElementById("profileDropdown");
-        dropdown.classList.toggle("hidden");
-    }
-
-    // Prevent dropdown from closing when clicked inside
-    document.getElementById("profileDropdown").addEventListener("click", function(event) {
-        event.stopPropagation();
-    });
-
-    // Close dropdown only when clicking outside
-    document.addEventListener("click", function(event) {
-        const dropdown = document.getElementById("profileDropdown");
-        const button = document.querySelector(".nav-profile-btn");
-        if (!button.contains(event.target) && !dropdown.contains(event.target)) {
-            dropdown.classList.add("hidden");
-        }
-    });
+function toggleProfileMenu() {
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('hidden');
+}
 
 document.addEventListener('click', function(event) {
     const profileContainer = document.querySelector('.nav-profile-container');

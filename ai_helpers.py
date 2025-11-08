@@ -62,6 +62,8 @@ def get_nurse_response(messages, nurse_profile, is_emergency=False):
         chat_messages = [{"role": "system", "content": system_prompt}]
         chat_messages.extend(messages)
         
+        model_to_use = "sonar-pro" if is_emergency else "sonar"
+        
         response = requests.post(
             "https://api.perplexity.ai/chat/completions",
             headers={
@@ -69,7 +71,7 @@ def get_nurse_response(messages, nurse_profile, is_emergency=False):
                 "Content-Type": "application/json"
             },
             json={
-                "model": "sonar",
+                "model": model_to_use,
                 "messages": chat_messages,
                 "temperature": 0.7,
                 "max_tokens": 500
@@ -93,7 +95,7 @@ def get_medical_info(query):
                 "Content-Type": "application/json"
             },
             json={
-                "model": "sonar",
+                "model": "sonar-pro",
                 "messages": [
                     {
                         "role": "system",
@@ -129,7 +131,7 @@ def generate_weekly_insight(user_data, nurse_profile):
                 "Content-Type": "application/json"
             },
             json={
-                "model": "sonar",
+                "model": "sonar-pro",
                 "messages": [
                     {"role": "system", "content": context},
                     {"role": "user", "content": "Generate weekly reflection"}
