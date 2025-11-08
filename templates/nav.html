@@ -89,6 +89,108 @@
     </div>
 </nav>
 
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.querySelector('.nav-profile-btn');
+        const dropdown = document.getElementById('profileDropdown');
+
+        if (!btn || !dropdown) return;
+
+        // Ensure accessible state
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', dropdown.classList.contains('hidden') ? 'false' : 'true');
+
+        // Stop clicks inside dropdown from closing it
+        dropdown.addEventListener('click', (e) => e.stopPropagation());
+        dropdown.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+        // Toggle handler on the button
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDropdown();
+        });
+        btn.addEventListener('pointerdown', (e) => {
+            // pointerdown + stopPropagation reduces "click-through" on touch devices
+            e.stopPropagation();
+        });
+
+        // Toggle function
+        function toggleDropdown() {
+            const isHidden = dropdown.classList.contains('hidden');
+            if (isHidden) {
+                openDropdown();
+            } else {
+                closeDropdown();
+            }
+        }
+
+        function openDropdown() {
+            // Close any other .profile-dropdowns first (optional)
+            document.querySelectorAll('.profile-dropdown').forEach(d => {
+                if (d !== dropdown) d.classList.add('hidden');
+            });
+
+            dropdown.classList.remove('hidden');
+            dropdown.style.opacity = 1;
+            btn.setAttribute('aria-expanded', 'true');
+
+            // Add a short delay before adding global listeners to avoid immediate close
+            // (prevents the same click from being treated as an outside click)
+            setTimeout(() => {
+                document.addEventListener('click', onDocumentClick);
+                document.addEventListener('pointerdown', onDocumentPointerDown);
+            }, 0);
+        }
+
+        function closeDropdown() {
+            dropdown.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+
+            // remove global listeners
+            document.removeEventListener('click', onDocumentClick);
+            document.removeEventListener('pointerdown', onDocumentPointerDown);
+        }
+
+        function onDocumentClick(e) {
+            // If the click happened outside both button and dropdown, close
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                closeDropdown();
+            }
+        }
+        function onDocumentPointerDown(e) {
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                closeDropdown();
+            }
+        }
+
+        // Close on Escape key
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDropdown();
+            }
+        });
+
+        // Optional: if user tabs away, close the menu
+        document.addEventListener('focusin', (e) => {
+            // if focus moved outside the button+dropdown, close
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                // but only close if dropdown is open
+                if (!dropdown.classList.contains('hidden')) closeDropdown();
+            }
+        });
+    });
+function updateLanguage(lang) {
+    fetch('/api/update-profile', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({language: lang})
+    }).then(() => {
+        location.reload();
+    });
+}
+</script>
+
+
 <style>
 .nav-link {
     padding: 0.5rem 1rem;
@@ -384,50 +486,3 @@
 }
 </style>
 
-<script>
-function toggleProfileMenu(event) {
-    event.stopPropagation(); // prevent bubbling
-
-    const dropdown = document.getElementById('profileDropdown');
-    const isHidden = dropdown.classList.contains('hidden');
-
-    // Close all other open dropdowns (in case multiple exist)
-    document.querySelectorAll('.profile-dropdown').forEach(d => d.classList.add('hidden'));
-
-    // Toggle this one safely
-    if (isHidden) {
-        dropdown.classList.remove('hidden');
-        // Optional: add small delay to avoid "click-through" issues
-        setTimeout(() => {
-            dropdown.dataset.open = "true";
-        }, 50000);
-    } else {
-        dropdown.classList.add('hidden');
-        delete dropdown.dataset.open;
-    }
-}
-
-// Click outside to close dropdown
-document.addEventListener('click', function(event) {
-    const dropdown = document.getElementById('profileDropdown');
-    const button = document.querySelector('.nav-profile-btn');
-
-    // Don’t close if the dropdown was just opened
-    if (dropdown.dataset.open && (button.contains(event.target) || dropdown.contains(event.target))) {
-        return;
-    }
-
-    dropdown.classList.add('hidden');
-    delete dropdown.dataset.open;
-});
-
-function updateLanguage(lang) {
-    fetch('/api/update-profile', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({language: lang})
-    }).then(() => {
-        location.reload();
-    });
-}
-</script>
