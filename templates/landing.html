@@ -1,108 +1,70 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="trad-container" style="margin-top: 40px;">
-    <!-- Hero Section -->
-    <div class="trad-hero">
-        <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-9.png') }}" 
-             alt="NurseAI" 
-             style="width: 100px; height: 100px; margin: 0 auto 16px; border: 2px solid var(--trad-border-grey); background: white; padding: 4px;">
-        
-        <h1 class="trad-hero-title">NurseAI Health Management System</h1>
-        <p class="trad-hero-subtitle">
-            Professional AI-Powered Health Companion & Care Management Platform
-        </p>
-        <p style="font-size: 13px; color: var(--trad-text-medium); margin-bottom: 24px; max-width: 600px; margin-left: auto; margin-right: auto;">
-            A comprehensive health management solution combining advanced AI technology with personalized care tracking. 
-            Build routines, monitor health patterns, and receive intelligent health assistance.
-        </p>
-        
-        <button onclick="window.location.href='{{ url_for('replit_auth.login') }}'" 
-                class="trad-button trad-button-primary" 
-                style="padding: 10px 32px; font-size: 14px; font-weight: 600;">
-            Sign In to Continue
-        </button>
-        
-        <div style="margin-top: 12px; font-size: 11px; color: var(--trad-text-medium);">
-            Authenticate using: Google • GitHub • Email
+<div class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full text-center">
+        <div class="heartbeat-container mb-8 inline-block">
+            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-9.png') }}" 
+                 alt="NurseAI" 
+                 class="w-32 h-32 rounded-full object-cover mx-auto">
         </div>
-    </div>
-    
-    <!-- Feature Grid -->
-    <div class="trad-feature-grid" style="margin-top: 32px;">
-        <div class="trad-feature-card">
-            <div class="trad-feature-icon">🧠</div>
-            <div class="trad-feature-title">AI Health Assistant</div>
-            <div class="trad-feature-desc">
-                Advanced AI-powered health guidance and symptom analysis with real-time medical information
+        
+        <h1 class="text-6xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-transparent bg-clip-text">
+            Meet NurseAI
+        </h1>
+        
+        <p class="text-2xl text-gray-700 mb-6">
+            Your AI Co-Care Health Companion That Feels Alive
+        </p>
+        
+        <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto flex items-center justify-center gap-2">
+            Not just an app – a caring companion that learns, grows, and adapts with you. 
+            Form a bond, build routines together, and experience health care that truly feels alive.
+            <span class="material-symbols-outlined text-yellow-500">auto_awesome</span>
+        </p>
+        
+        <div class="space-y-4">
+            <a href="{{ url_for('replit_auth.login') }}" 
+               class="inline-block px-12 py-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xl font-bold rounded-full hover:shadow-2xl transform hover:scale-105 transition-all duration-300">
+                Start Your Journey
+            </a>
+            
+            <div class="flex items-center justify-center gap-2 text-gray-500">
+                <span class="text-sm">Sign in with Google, GitHub, or email</span>
             </div>
         </div>
         
-        <div class="trad-feature-card">
-            <div class="trad-feature-icon">📊</div>
-            <div class="trad-feature-title">Health Tracking</div>
-            <div class="trad-feature-desc">
-                Comprehensive routine management, completion tracking, and detailed analytics dashboard
+        <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="p-6 bg-white/70 backdrop-blur rounded-2xl shadow-lg">
+                <span class="material-symbols-outlined text-6xl text-green-600 mb-4 inline-block">psychology</span>
+                <h3 class="text-xl font-bold mb-2">Emotionally Present</h3>
+                <p class="text-gray-600">Reacts to your care patterns, celebrates wins, shows concern when needed</p>
+            </div>
+            
+            <div class="p-6 bg-white/70 backdrop-blur rounded-2xl shadow-lg">
+                <span class="material-symbols-outlined text-6xl text-emerald-600 mb-4 inline-block">trending_up</span>
+                <h3 class="text-xl font-bold mb-2">Grows With You</h3>
+                <p class="text-gray-600">Learns your preferences, adapts tone, remembers what matters to you</p>
+            </div>
+            
+            <div class="p-6 bg-white/70 backdrop-blur rounded-2xl shadow-lg">
+                <span class="material-symbols-outlined text-6xl text-purple-600 mb-4 inline-block">handshake</span>
+                <h3 class="text-xl font-bold mb-2">True Partnership</h3>
+                <p class="text-gray-600">Co-create routines, reflect together, build a meaningful connection</p>
             </div>
         </div>
-        
-        <div class="trad-feature-card">
-            <div class="trad-feature-icon">🤝</div>
-            <div class="trad-feature-title">Personalized Care</div>
-            <div class="trad-feature-desc">
-                Customizable health routines, reminder system, and adaptive AI that learns your preferences
-            </div>
-        </div>
-    </div>
-    
-    <!-- System Information Panel -->
-    <div class="trad-panel" style="margin-top: 32px; max-width: 700px; margin-left: auto; margin-right: auto;">
-        <div class="trad-panel-header">
-            System Features & Capabilities
-        </div>
-        <div class="trad-panel-body">
-            <table class="trad-table">
-                <thead>
-                    <tr>
-                        <th>Feature</th>
-                        <th>Description</th>
-                        <th style="width: 100px;">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>AI Chat Assistant</td>
-                        <td>24/7 health guidance & symptom analysis</td>
-                        <td><span class="trad-status trad-status-success">✓ Active</span></td>
-                    </tr>
-                    <tr>
-                        <td>Routine Planner</td>
-                        <td>Smart reminders & task management</td>
-                        <td><span class="trad-status trad-status-success">✓ Active</span></td>
-                    </tr>
-                    <tr>
-                        <td>Medical History</td>
-                        <td>Secure record storage & management</td>
-                        <td><span class="trad-status trad-status-success">✓ Active</span></td>
-                    </tr>
-                    <tr>
-                        <td>Weekly Reflections</td>
-                        <td>AI-powered health insights & journaling</td>
-                        <td><span class="trad-status trad-status-success">✓ Active</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    
-    <!-- Footer Info -->
-    <div style="text-align: center; margin-top: 32px; padding: 24px; color: var(--trad-text-medium); font-size: 11px; border-top: 1px solid var(--trad-border-grey);">
-        <p style="margin-bottom: 8px;">
-            <strong>Professional Health Management Platform</strong> • Powered by Advanced AI Technology
-        </p>
-        <p style="margin: 0;">
-            For demonstration and personal use only. Not a substitute for professional medical advice.
-        </p>
     </div>
 </div>
+
+<style>
+.heartbeat-container {
+    animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.1); }
+    50% { transform: scale(1); }
+}
+</style>
 {% endblock %}
