@@ -4,7 +4,9 @@ from app import app, db
 from replit_auth import require_login, make_replit_blueprint
 from models import User, NurseProfile, UserMood, Routine, RoutineCompletion, MedicalHistory, WeeklyReflection, ChatMessage
 from ai_helpers import get_nurse_greeting, get_nurse_response, get_medical_info, generate_weekly_insight, get_quote_of_day
+from emotions import determine_emotion, get_emotion_info, get_all_emotions
 from datetime import datetime, date, timedelta
+from sqlalchemy import func
 from werkzeug.utils import secure_filename
 import os
 import json
@@ -76,9 +78,41 @@ def dashboard():
     total_routines = len(routines)
     completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
     
-    co_care_score = int(nurse.energy_level * 0.8 + completion_rate * 0.2)
+    last_7_days = [(today - timedelta(days=i)) for i in range(7)]
+    completed_count = db.session.query(RoutineCompletion.date, func.count(RoutineCompletion.id)).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date.in_(last_7_days)
+    ).group_by(RoutineCompletion.date).all()
+    
+    completed_dates = [d[0] for d in completed_count]
+    streak = 0
+    for i in range(7):
+        check_date = today - timedelta(days=i)
+        if check_date in completed_dates:
+            streak += 1
+        else:
+            break
+    
+    missed_count = 7 - len(completed_dates)
     
     recent_mood = UserMood.query.filter_by(user_id=current_user.id).order_by(UserMood.created_at.desc()).first()
+    
+    user_stats = {
+        'completed_today': completed_today,
+        'total_routines': total_routines,
+        'streak': streak,
+        'missed_count': missed_count,
+        'recent_mood': recent_mood.mood if recent_mood else 'neutral',
+        'engagement_level': nurse.energy_level
+    }
+    
+    emotion_name = determine_emotion(user_stats)
+    nurse.current_emotion = emotion_name
+    db.session.commit()
+    
+    emotion_info = get_emotion_info(emotion_name)
+    
+    co_care_score = int(nurse.energy_level * 0.8 + completion_rate * 0.2)
     
     quote = get_quote_of_day()
     
@@ -89,6 +123,7 @@ def dashboard():
                          completed_today=completed_today,
                          total_routines=total_routines,
                          recent_mood=recent_mood,
+                         emotion_info=emotion_info,
                          quote=quote)
 
 @app.route('/api/update-mood', methods=['POST'])

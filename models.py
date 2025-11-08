@@ -51,6 +51,7 @@ class NurseProfile(db.Model):
     strictness_level = db.Column(db.String, default="balanced")
     
     current_mood = db.Column(db.String, default="happy")
+    current_emotion = db.Column(db.String, default="calm")
     energy_level = db.Column(db.Integer, default=80)
     heartbeat_speed = db.Column(db.String, default="normal")
     
