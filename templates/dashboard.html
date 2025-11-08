@@ -26,19 +26,35 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
             <div class="lg:col-span-2 space-y-6">
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg">
-                    <div id="greeting" class="text-2xl font-bold mb-4">
-                        Hello {{ user.name or user.first_name }}! 💙
+                    <div id="greeting" class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-purple-600">waving_hand</span>
+                        Hello {{ user.name or user.first_name }}!
                     </div>
                     
                     <div class="mb-6">
-                        <p class="text-gray-700 font-semibold mb-3">How are you feeling today?</p>
-                        <div class="flex gap-3">
-                            <button onclick="updateMood('amazing', '🤩')" class="mood-btn">🤩</button>
-                            <button onclick="updateMood('good', '😊')" class="mood-btn">😊</button>
-                            <button onclick="updateMood('okay', '😐')" class="mood-btn">😐</button>
-                            <button onclick="updateMood('bad', '😟')" class="mood-btn">😟</button> 
-                            <button onclick="updateMood('terrible', '😢')" class="mood-btn">😢</button>
-                            <button onclick="updateMood('angry', '😡')" class="mood-btn">😡</button>
+                        <p class="text-gray-700 font-semibold mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined">sentiment_satisfied</span>
+                            How are you feeling today?
+                        </p>
+                        <div class="flex gap-3 flex-wrap">
+                            <button onclick="updateMood('amazing', 'star_rate')" class="mood-btn" title="Amazing">
+                                <span class="material-symbols-outlined text-yellow-500">star_rate</span>
+                            </button>
+                            <button onclick="updateMood('good', 'mood')" class="mood-btn" title="Good">
+                                <span class="material-symbols-outlined text-green-500">mood</span>
+                            </button>
+                            <button onclick="updateMood('okay', 'sentiment_neutral')" class="mood-btn" title="Okay">
+                                <span class="material-symbols-outlined text-blue-500">sentiment_neutral</span>
+                            </button>
+                            <button onclick="updateMood('bad', 'sentiment_worried')" class="mood-btn" title="Bad">
+                                <span class="material-symbols-outlined text-orange-500">sentiment_worried</span>
+                            </button>
+                            <button onclick="updateMood('terrible', 'sentiment_sad')" class="mood-btn" title="Terrible">
+                                <span class="material-symbols-outlined text-red-500">sentiment_very_dissatisfied</span>
+                            </button>
+                            <button onclick="updateMood('angry', 'sentiment_frustrated')" class="mood-btn" title="Angry">
+                                <span class="material-symbols-outlined text-red-700">sentiment_frustrated</span>
+                            </button>
                         </div>
                     </div>
                     
@@ -65,12 +81,14 @@
             <div class="space-y-6">
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg text-center">
                     <div class="text-6xl mb-4 heartbeat-{% if nurse.heartbeat_speed == 'fast' %}fast{% elif nurse.heartbeat_speed == 'slow' %}slow{% else %}normal{% endif %}">
-                        {% if nurse.nurse_avatar == 'heart' %}💙
-                        {% elif nurse.nurse_avatar == 'star' %}⭐
-                        {% elif nurse.nurse_avatar == 'flower' %}🌸
-                        {% elif nurse.nurse_avatar == 'sparkle' %}✨
-                        {% elif nurse.nurse_avatar == 'sun' %}🌞
-                        {% else %}💙{% endif %}
+                        <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">
+                        {% if nurse.nurse_avatar == 'heart' %}favorite
+                        {% elif nurse.nurse_avatar == 'star' %}star
+                        {% elif nurse.nurse_avatar == 'flower' %}local_florist
+                        {% elif nurse.nurse_avatar == 'sparkle' %}auto_awesome
+                        {% elif nurse.nurse_avatar == 'sun' %}wb_sunny
+                        {% else %}favorite{% endif %}
+                        </span>
                     </div>
                     <h3 class="text-2xl font-bold mb-2">{{ nurse.nurse_name }}</h3>
                     

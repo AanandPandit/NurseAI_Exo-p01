@@ -9,9 +9,13 @@
             <div class="lg:col-span-2">
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg h-[600px] flex flex-col">
                     <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-2xl font-bold">🏥 First-Aid Co-Assist</h2>
-                        <button onclick="toggleEmergency()" id="emergencyBtn" class="px-4 py-2 bg-red-100 text-red-700 rounded-lg font-bold hover:bg-red-200 transition-all">
-                            🚨 Emergency Mode
+                        <h2 class="text-2xl font-bold flex items-center gap-2">
+                            <span class="material-symbols-outlined text-red-600">medical_services</span>
+                            First-Aid Co-Assist
+                        </h2>
+                        <button onclick="toggleEmergency()" id="emergencyBtn" class="px-4 py-2 bg-red-100 text-red-700 rounded-lg font-bold hover:bg-red-200 transition-all flex items-center gap-2">
+                            <span class="material-symbols-outlined">emergency</span>
+                            Emergency Mode
                         </button>
                     </div>
                     
@@ -40,10 +44,12 @@
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg">
                     <div class="text-center mb-4">
                         <div class="text-6xl mb-2 heartbeat-{{ nurse.heartbeat_speed }}" id="nurseAvatar">
-                            {% if nurse.nurse_avatar == 'heart' %}💙
-                            {% elif nurse.nurse_avatar == 'star' %}⭐
-                            {% elif nurse.nurse_avatar == 'flower' %}🌸
-                            {% else %}💙{% endif %}
+                            <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">
+                            {% if nurse.nurse_avatar == 'heart' %}favorite
+                            {% elif nurse.nurse_avatar == 'star' %}star
+                            {% elif nurse.nurse_avatar == 'flower' %}local_florist
+                            {% else %}favorite{% endif %}
+                            </span>
                         </div>
                         <p class="font-bold">{{ nurse.nurse_name }}</p>
                         <p class="text-sm text-gray-600">I'm here to help you</p>

@@ -8,7 +8,10 @@
         <div class="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2">
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg mb-6">
-                    <h2 class="text-2xl font-bold mb-4">📋 Co-Care Planner</h2>
+                    <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-purple-600">event_note</span>
+                        Co-Care Planner
+                    </h2>
                     <button onclick="showAddRoutineModal()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg font-bold hover:shadow-xl transition-all">
                         + Add New Routine
                     </button>
@@ -22,13 +25,13 @@
                             <p class="text-gray-600 text-sm">{{ routine.description }}</p>
                             <div class="mt-2 flex gap-2">
                                 <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">{{ routine.category }}</span>
-                                {% if routine.time %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs">⏰ {{ routine.time }}</span>{% endif %}
+                                {% if routine.time %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs flex items-center gap-1 inline-flex"><span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>{{ routine.time }}</span>{% endif %}
                             </div>
                         </div>
                         <button onclick="completeRoutine({{ routine.id }})" 
                                 class="complete-btn {% if routine.id in completed_ids %}bg-green-500{% else %}bg-gray-300{% endif %} text-white px-6 py-3 rounded-lg font-bold hover:shadow-lg transition-all"
                                 id="btn-{{ routine.id }}">
-                            {% if routine.id in completed_ids %}✓{% else %}Done{% endif %}
+                            {% if routine.id in completed_ids %}<span class="material-symbols-outlined">check</span>{% else %}Done{% endif %}
                         </button>
                     </div>
                     {% endfor %}
@@ -39,11 +42,13 @@
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg sticky top-4">
                     <div class="text-center mb-4">
                         <div class="text-6xl mb-2 heartbeat-{{ nurse.heartbeat_speed }}">
-                            {% if nurse.nurse_avatar == 'heart' %}💙
-                            {% elif nurse.nurse_avatar == 'star' %}⭐
-                            {% elif nurse.nurse_avatar == 'flower' %}🌸
-                            {% elif nurse.nurse_avatar == 'sparkle' %}✨
-                            {% else %}💙{% endif %}
+                            <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">
+                            {% if nurse.nurse_avatar == 'heart' %}favorite
+                            {% elif nurse.nurse_avatar == 'star' %}star
+                            {% elif nurse.nurse_avatar == 'flower' %}local_florist
+                            {% elif nurse.nurse_avatar == 'sparkle' %}auto_awesome
+                            {% else %}favorite{% endif %}
+                            </span>
                         </div>
                         <p class="text-sm text-gray-600" id="nurse-message">
                             Keep going! You're doing great today! 💪

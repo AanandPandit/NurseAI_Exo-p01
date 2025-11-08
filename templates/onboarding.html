@@ -5,7 +5,9 @@
     <div class="max-w-3xl w-full bg-white/80 backdrop-blur rounded-3xl shadow-2xl p-8">
         <div id="step1" class="onboarding-step">
             <div class="text-center mb-8">
-                <div class="text-6xl mb-4 animate-pulse">👋</div>
+                <div class="text-6xl mb-4 animate-pulse">
+                    <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">waving_hand</span>
+                </div>
                 <h2 class="text-3xl font-bold mb-2">Let's Get to Know Each Other</h2>
                 <p class="text-gray-600">This isn't just setup – we're forming a bond</p>
             </div>
@@ -69,7 +71,9 @@
         
         <div id="step2" class="onboarding-step hidden">
             <div class="text-center mb-8">
-                <div class="text-6xl mb-4">💙</div>
+                <div class="text-6xl mb-4">
+                    <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">favorite</span>
+                </div>
                 <h2 class="text-3xl font-bold mb-2">Now, Let's Create Your AI Nurse</h2>
                 <p class="text-gray-600">This companion will grow and adapt with you</p>
             </div>
@@ -84,11 +88,21 @@
                 <div>
                     <label class="block text-gray-700 font-bold mb-2">Choose an avatar</label>
                     <div class="grid grid-cols-5 gap-4">
-                        <button onclick="selectAvatar('heart')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="heart">💙</button>
-                        <button onclick="selectAvatar('star')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="star">⭐</button>
-                        <button onclick="selectAvatar('flower')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="flower">🌸</button>
-                        <button onclick="selectAvatar('sparkle')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sparkle">✨</button>
-                        <button onclick="selectAvatar('sun')" class="avatar-btn text-5xl p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sun">🌞</button>
+                        <button onclick="selectAvatar('heart')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="heart">
+                            <span class="material-symbols-outlined text-purple-600" style="font-size: 48px;">favorite</span>
+                        </button>
+                        <button onclick="selectAvatar('star')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="star">
+                            <span class="material-symbols-outlined text-yellow-500" style="font-size: 48px;">star</span>
+                        </button>
+                        <button onclick="selectAvatar('flower')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="flower">
+                            <span class="material-symbols-outlined text-pink-500" style="font-size: 48px;">local_florist</span>
+                        </button>
+                        <button onclick="selectAvatar('sparkle')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sparkle">
+                            <span class="material-symbols-outlined text-blue-500" style="font-size: 48px;">auto_awesome</span>
+                        </button>
+                        <button onclick="selectAvatar('sun')" class="avatar-btn p-4 border-2 border-gray-300 rounded-lg hover:border-purple-500 transition-all" data-avatar="sun">
+                            <span class="material-symbols-outlined text-orange-500" style="font-size: 48px;">wb_sunny</span>
+                        </button>
                     </div>
                     <input type="hidden" id="nurse_avatar" value="heart">
                 </div>

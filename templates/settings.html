@@ -6,7 +6,10 @@
         {% include 'nav.html' %}
         
         <div class="mt-6 bg-white/80 backdrop-blur rounded-2xl p-8 shadow-lg">
-            <h2 class="text-3xl font-bold mb-6">⚙️ Settings</h2>
+            <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                <span class="material-symbols-outlined text-purple-600" style="font-size: 36px;">settings</span>
+                Settings
+            </h2>
             
             <div class="space-y-6">
                 <div>
@@ -45,10 +48,12 @@
                     <h3 class="text-xl font-bold mb-4">Your Nurse: {{ nurse.nurse_name }}</h3>
                     <div class="flex items-center gap-4 mb-4">
                         <div class="text-6xl heartbeat-{{ nurse.heartbeat_speed }}">
-                            {% if nurse.nurse_avatar == 'heart' %}💙
-                            {% elif nurse.nurse_avatar == 'star' %}⭐
-                            {% elif nurse.nurse_avatar == 'flower' %}🌸
-                            {% else %}💙{% endif %}
+                            <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">
+                            {% if nurse.nurse_avatar == 'heart' %}favorite
+                            {% elif nurse.nurse_avatar == 'star' %}star
+                            {% elif nurse.nurse_avatar == 'flower' %}local_florist
+                            {% else %}favorite{% endif %}
+                            </span>
                         </div>
                         <div>
                             <p class="text-gray-600">Current Mood: {{ nurse.current_mood }}</p>
