@@ -35,24 +35,34 @@ NurseAI is a full-stack emotionally intelligent AI co-care health companion that
 ├── main.py                # Application entry point
 ├── templates/             # HTML templates
 │   ├── base.html
+│   ├── nav.html          # Navigation bar with animated nurse avatar
 │   ├── landing.html
-│   ├── onboarding.html
-│   ├── dashboard.html
-│   ├── planner.html
-│   ├── first_aid.html
+│   ├── onboarding.html    # Now displays 10 actual avatar images
+│   ├── dashboard.html     # Waving hand animation + nurse avatar
+│   ├── planner.html       # Congratulations GIF on completion
+│   ├── first_aid.html     # Markdown-formatted nurse responses
 │   ├── medical_history.html
 │   ├── reflection.html
-│   └── settings.html
+│   └── settings.html      # Displays nurse avatar
 ├── static/
-│   ├── css/animations.css  # Heartbeat & celebration animations
-│   ├── js/app.js          # Client-side utilities
-│   └── assets/            # Asset folder structure for future enhancements
+│   ├── css/
+│   │   ├── animations.css  # Heartbeat & celebration animations
+│   │   ├── theme.css       # Light/dark theme support
+│   │   ├── tour.css        # Onboarding tour styles
+│   │   └── help.css        # Help center styles
+│   ├── js/
+│   │   ├── app.js          # Client-side utilities
+│   │   ├── theme.js        # Theme switcher logic
+│   │   ├── tour.js         # Interactive tour
+│   │   └── help.js         # Help center modal
+│   └── assets/            # ✅ INTEGRATED ASSETS
 │       ├── nurse/
-│       │   ├── avatars/   # Avatar options
-│       │   ├── animations/# Nurse interaction animations
-│       │   └── feelings/  # 10 emotion GIFs/animations
-│       ├── sounds/        # Audio assets
-│       └── icons/         # UI icons
+│       │   ├── avatars/   # ✅ 10 avatar PNG images (avatar-1.png to avatar-10.png)
+│       │   ├── animations/# ✅ GIF animations: breathing, congratulations, glitter-sparkle, 
+│       │   │              #    heart-beat, thumbs-up, waving-hand
+│       │   └── feelings/  # (Reserved for 10 emotion animations)
+│       ├── sounds/        # (Reserved for audio assets)
+│       └── icons/         # (Reserved for custom icons)
 ```
 
 ## Database Schema
@@ -137,7 +147,27 @@ Each emotion includes:
 
 ## Recent Changes (Nov 8, 2025)
 
-### Latest Update - Google Material Icons Integration
+### Latest Update - Asset Integration & Animation System
+- ✅ **Integrated 10 Nurse Avatar Images** - Onboarding now displays actual PNG avatars
+  - Avatar selection with hover effects and visual feedback
+  - All templates (nav, dashboard, planner, settings) display actual avatar images
+  - Replaced material icon placeholders with real avatars throughout app
+  
+- ✅ **Animated Assets Throughout Application**
+  - **Navigation Bar**: Nurse avatar with CSS heartbeat animation (1.5s pulse)
+  - **Dashboard**: Waving hand GIF on greeting + large nurse avatar with heartbeat
+  - **Planner**: Congratulations GIF overlay (3s duration) when completing routines
+  - **First-Aid**: Markdown-formatted AI responses with purple headers and proper formatting
+  
+- ✅ **Available Animations Ready to Use**
+  - breathing.gif - For calm/relaxed states
+  - congratulations.gif - ✅ Used in planner on routine completion
+  - glitter-sparkle.gif - Ready for celebrations
+  - heart-beat.gif - Available for special moments
+  - thumbs-up.gif - Ready for positive feedback
+  - waving-hand.gif - ✅ Used in dashboard greeting
+
+### Previous Update - Google Material Icons Integration
 - ✅ **Replaced all emoji icons with Google Material Icons** - Professional, scalable icon system
   - Navigation icons: dashboard, notifications, medical_services, folder_open
   - Theme toggle: light_mode, dark_mode, brightness_auto
@@ -190,20 +220,34 @@ Each emotion includes:
 
 ## Pending Enhancements
 
-1. Populate asset folders with actual GIF/SVG animations for emotions
-2. Add voice response capabilities
-3. Implement data export functionality
-4. Add streak tracking with badges
+1. Create/upload 10 emotion-specific GIF animations for the feelings system
+2. Integrate breathing.gif, thumbs-up.gif, glitter-sparkle.gif into appropriate contexts
+3. Add voice response capabilities
+4. Implement data export functionality
+5. Add streak tracking with badges and visual rewards
 
-## Next Steps
+## Asset Integration Details
 
-1. Populate asset folders with actual GIF/SVG animations for emotions
-2. Add interactive onboarding tour with tooltips
-3. Implement theme switcher and help center
-4. Add image upload capability to First-Aid section
-5. Consider voice response capabilities
-6. Implement data export functionality
-7. Add streak tracking with badges
+### Nurse Avatars (10 PNG Images)
+All avatars are stored in `static/assets/nurse/avatars/` and displayed throughout the app:
+- **avatar-1.png through avatar-10.png** - High-quality nurse character images
+- **Usage**: Onboarding selection, navigation bar, dashboard, planner sidebar, settings
+- **Display**: Rounded circles with CSS heartbeat animations matching nurse mood
+- **Database**: Stored as filename string (e.g., "avatar-5.png") in `nurse_profiles.nurse_avatar`
+
+### Animations (6 GIF Files)
+Stored in `static/assets/nurse/animations/`:
+1. **waving-hand.gif** - ✅ Dashboard greeting (10px × 10px inline)
+2. **congratulations.gif** - ✅ Planner routine completion (64px × 64px overlay, 3s)
+3. **heart-beat.gif** - Available for special moments
+4. **breathing.gif** - Ready for calm/meditation features
+5. **thumbs-up.gif** - Ready for positive feedback
+6. **glitter-sparkle.gif** - Ready for celebrations
+
+### Animation System
+- **Heartbeat Classes**: `.heartbeat-normal`, `.heartbeat-fast`, `.heartbeat-slow` (CSS keyframes)
+- **Celebration Overlay**: Full-screen centered GIF with 3-second auto-dismiss
+- **Responsive Sizing**: All avatars scale properly on mobile/tablet/desktop
 
 ## User Preferences
 - UI Style: Gen-Z vibecoding with emojis, gradients, micro-interactions
