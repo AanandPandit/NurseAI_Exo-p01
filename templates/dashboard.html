@@ -87,27 +87,27 @@
                 <!-- Stats Grid -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
                     <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 border-2 border-green-200">
-                        <div class="text-2xl font-bold text-green-600">{{ completed_today }}</div>
+                        <div class="text-2xl font-bold text-green-600" data-stat="completed">{{ completed_today }}</div>
                         <div class="text-xs text-gray-600">Completed</div>
                     </div>
                     <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-3 border-2 border-blue-200">
-                        <div class="text-2xl font-bold text-blue-600">{{ coming_reminders }}</div>
+                        <div class="text-2xl font-bold text-blue-600" data-stat="coming">{{ coming_reminders }}</div>
                         <div class="text-xs text-gray-600">Coming</div>
                     </div>
                     <div class="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-3 border-2 border-red-200">
-                        <div class="text-2xl font-bold text-red-600">{{ missed_reminders_today }}</div>
+                        <div class="text-2xl font-bold text-red-600" data-stat="missed">{{ missed_reminders_today }}</div>
                         <div class="text-xs text-gray-600">Missed</div>
                     </div>
                     <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-3 border-2 border-purple-200">
-                        <div class="text-2xl font-bold text-purple-600">{{ total_routines }}</div>
+                        <div class="text-2xl font-bold text-purple-600" data-stat="total">{{ total_routines }}</div>
                         <div class="text-xs text-gray-600">Total</div>
                     </div>
                     <div class="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl p-3 border-2 border-orange-200">
-                        <div class="text-2xl font-bold text-orange-600">{{ streak }}</div>
+                        <div class="text-2xl font-bold text-orange-600" data-stat="streak">{{ streak }}</div>
                         <div class="text-xs text-gray-600">Streak 🔥</div>
                     </div>
                     <div class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-xl p-3 border-2 border-indigo-200">
-                        <div class="text-2xl font-bold text-indigo-600">{{ co_care_score }}</div>
+                        <div class="text-2xl font-bold text-indigo-600" data-stat="score">{{ co_care_score }}</div>
                         <div class="text-xs text-gray-600">Score</div>
                     </div>
                 </div>
@@ -470,5 +470,38 @@ function showNotification(message, type, autoRemove = true) {
     
     return notification;
 }
+
+// Auto-update dashboard stats every 30 seconds
+async function updateDashboardStats() {
+    try {
+        const response = await fetch('/api/dashboard-stats');
+        if (response.ok) {
+            const data = await response.json();
+            if (data.success && data.stats) {
+                const stats = data.stats;
+                
+                // Update stat cards
+                const completedElem = document.querySelector('[data-stat="completed"]');
+                const comingElem = document.querySelector('[data-stat="coming"]');
+                const missedElem = document.querySelector('[data-stat="missed"]');
+                const totalElem = document.querySelector('[data-stat="total"]');
+                const streakElem = document.querySelector('[data-stat="streak"]');
+                const scoreElem = document.querySelector('[data-stat="score"]');
+                
+                if (completedElem) completedElem.textContent = stats.completed_today;
+                if (comingElem) comingElem.textContent = stats.coming_reminders;
+                if (missedElem) missedElem.textContent = stats.missed_reminders_today;
+                if (totalElem) totalElem.textContent = stats.total_routines;
+                if (streakElem) streakElem.textContent = `${stats.streak} days`;
+                if (scoreElem) scoreElem.textContent = stats.co_care_score;
+            }
+        }
+    } catch (error) {
+        console.error('Error updating dashboard stats:', error);
+    }
+}
+
+// Start auto-update interval (every 30 seconds)
+setInterval(updateDashboardStats, 30000);
 </script>
 {% endblock %}

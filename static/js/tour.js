@@ -89,6 +89,21 @@ class OnboardingTour {
 
     showStep() {
         const step = TOUR_STEPS[this.currentStep];
+        
+        // If the target is reflection or settings, open the profile dropdown first
+        if (step.target === '[href="/reflection"]' || step.target === '[href="/settings"]') {
+            const dropdown = document.getElementById('profileDropdown');
+            if (dropdown && dropdown.classList.contains('hidden')) {
+                dropdown.classList.remove('hidden');
+            }
+        } else {
+            // Close dropdown for other steps
+            const dropdown = document.getElementById('profileDropdown');
+            if (dropdown && !dropdown.classList.contains('hidden')) {
+                dropdown.classList.add('hidden');
+            }
+        }
+        
         const target = document.querySelector(step.target);
 
         if (!target) {

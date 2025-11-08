@@ -189,22 +189,20 @@ def dashboard():
     missed_reminders_today = 0
     
     for routine in routines:
-        # Skip if already completed today
-        if routine.id in completed_routine_ids:
+        # Skip if already completed, no time set, or reminders disabled
+        if routine.id in completed_routine_ids or not routine.time or not routine.reminder_enabled:
             continue
-            
-        # Only count routines that have a time set
-        if routine.time:
-            try:
-                routine_time = datetime.strptime(routine.time, '%H:%M').time()
-                # Coming: time is in the future
-                if routine_time > current_time:
-                    coming_reminders += 1
-                # Missed: time is in the past and not completed
-                else:
-                    missed_reminders_today += 1
-            except:
-                pass
+        
+        try:
+            routine_time = datetime.strptime(routine.time, '%H:%M').time()
+            # Coming: time is now or in the future
+            if routine_time >= current_time:
+                coming_reminders += 1
+            # Missed: time is in the past and not completed
+            else:
+                missed_reminders_today += 1
+        except:
+            pass
     
     return render_template('dashboard.html', 
                          user=current_user,
@@ -220,6 +218,76 @@ def dashboard():
                          tour_completed=current_user.tour_completed,
                          analytics_data=analytics_data,
                          nurse_mode_scale=nurse_mode_scale)
+
+@app.route('/api/dashboard-stats', methods=['GET'])
+@require_login
+def get_dashboard_stats():
+    """API endpoint to fetch real-time dashboard statistics"""
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
+    today = date.today()
+    
+    # Count completed today
+    completed_today = db.session.query(func.count(RoutineCompletion.id)).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date == today
+    ).scalar() or 0
+    
+    # Calculate coming and missed reminders
+    current_time = datetime.now().time()
+    completed_routine_ids = [c.routine_id for c in db.session.query(RoutineCompletion.routine_id).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date == today
+    ).all()]
+    
+    coming_reminders = 0
+    missed_reminders_today = 0
+    
+    for routine in routines:
+        if routine.id in completed_routine_ids or not routine.time or not routine.reminder_enabled:
+            continue
+        try:
+            routine_time = datetime.strptime(routine.time, '%H:%M').time()
+            if routine_time >= current_time:
+                coming_reminders += 1
+            else:
+                missed_reminders_today += 1
+        except:
+            pass
+    
+    # Calculate streak
+    last_7_days = [(today - timedelta(days=i)) for i in range(7)]
+    completed_count = db.session.query(RoutineCompletion.date, func.count(RoutineCompletion.id)).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date.in_(last_7_days)
+    ).group_by(RoutineCompletion.date).all()
+    
+    completed_dates = [d[0] for d in completed_count]
+    streak = 0
+    for i in range(7):
+        check_date = today - timedelta(days=i)
+        if check_date in completed_dates:
+            streak += 1
+        else:
+            break
+    
+    total_routines = len(routines)
+    completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
+    co_care_score = int(nurse.energy_level * 0.8 + completion_rate * 0.2) if nurse else 0
+    
+    return jsonify({
+        'success': True,
+        'stats': {
+            'completed_today': completed_today,
+            'total_routines': total_routines,
+            'streak': streak,
+            'coming_reminders': coming_reminders,
+            'missed_reminders_today': missed_reminders_today,
+            'co_care_score': co_care_score,
+            'nurse_energy': nurse.energy_level if nurse else 0,
+            'nurse_emotion': nurse.current_emotion if nurse else 'neutral'
+        }
+    })
 
 @app.route('/api/update-mood', methods=['POST'])
 @require_login

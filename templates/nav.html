@@ -519,24 +519,34 @@ function updateLanguage(lang) {
     });
 }
 
-// Update date and time in navbar
+// Update date and time in navbar in real-time
 function updateDateTime() {
     const now = new Date();
-    const options = { 
-        weekday: 'short', 
-        month: 'short', 
-        day: 'numeric',
-        hour: '2-digit', 
-        minute: '2-digit'
-    };
-    const dateTimeStr = now.toLocaleString('en-US', options);
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    const day = days[now.getDay()];
+    const month = months[now.getMonth()];
+    const date = now.getDate();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    
+    const dateTimeStr = `${day}, ${month} ${date}, ${hours}:${minutes}:${seconds} ${ampm}`;
+    
     const navDateTime = document.getElementById('navDateTime');
     if (navDateTime) {
         navDateTime.textContent = dateTimeStr;
     }
 }
 
-// Update immediately and then every minute
-updateDateTime();
-setInterval(updateDateTime, 60000);
+// Wait for DOM to be ready, then update immediately and every second
+document.addEventListener('DOMContentLoaded', function() {
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+});
 </script>
