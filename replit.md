@@ -74,4 +74,5 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Created Date Display:** Added "Created [date]" badge to routine cards in planner with calendar icon for better tracking and context
 - **Robust Duration Parser:** Created `is_routine_within_duration()` helper function supporting all duration formats (days, weeks, months, years, ongoing) with comprehensive error handling, validation, and expiry logging for debugging
 - **Fixed Routine Creation Timestamp:** Routines now explicitly set created_at with current datetime.now() to ensure accurate creation timestamps
-- **Improved Streak Calculation:** Refactored streak logic to intelligently handle today's completions - if today has no completions yet, the streak persists from yesterday's count; completing a routine immediately increases the streak counter
+- **Improved Streak Calculation:** Completely rewrote streak logic with simplified algorithm - if today has no completions yet, the streak persists from yesterday's count; completing a routine immediately increases the streak counter by including today
+- **Fixed Routine Completion Timestamp:** Routine completions now explicitly set completed_at with current datetime.now() to prevent timezone and date conflicts, ensuring accurate tracking across day transitions
