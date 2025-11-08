@@ -69,3 +69,4 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Chart Hover Tooltips:** Added interactive tooltips on the 7-day analytics chart that display all three metrics (completed, coming, missed) when hovering over any day
 - **Automatic Tour After Signup:** Implemented onboarding tour auto-trigger when users complete signup, with URL parameter cleanup for clean navigation
 - **Responsive Personalized Tips Modal:** Fixed modal to properly fit within viewport (90vh max-height) with scrollable content area, preventing overflow on long AI-generated tips
+- **Reminder Calculation Bug Fix:** Fixed logic for calculating missed and coming reminders across dashboard, planner, and stats API to properly handle edge cases (None values, empty strings, False states) with explicit checks and error logging
