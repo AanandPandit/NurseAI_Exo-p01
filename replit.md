@@ -126,3 +126,82 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
   - Responsive heading sizes (text-base sm:text-lg)
   - Analytics chart remains readable on all screen sizes
   - No horizontal scrolling required on any device
+
+## Latest Feature Updates (Nov 8, 2025 - Part 4)
+
+### 5. AI-Powered Improvement Suggestions After Emotion Selection
+- ✅ **Personalized Tips Based on Emotions**
+  - After selecting an emotion, users receive 3-4 AI-generated improvement tips
+  - Tips are contextual and specific to the selected emotion:
+    - Happy: Tips to maintain happiness and positive momentum
+    - Sad: Compassionate suggestions to feel better
+    - Anxious: Calming techniques and reassurance
+    - Calm: Ways to maintain peace and serenity
+    - Energetic: How to channel energy productively
+    - Tired: Recharging and self-care suggestions
+    - Frustrated: Stress relief and coping strategies
+    - Excited: Ways to celebrate and harness excitement
+    - Worried: Comfort and support strategies
+    - Content: Maintaining contentment and gratitude
+  
+- ✅ **Beautiful Modal UI**
+  - Animated modal with emotion-specific titles and emojis
+  - Nurse's empathetic message displayed prominently
+  - Tips shown as checkmark-adorned cards with hover effects
+  - Gradient backgrounds matching app theme
+  - Loading state with notification before tips appear
+  
+- ✅ **Perplexity API Integration**
+  - Uses "sonar" model for fast, relevant responses
+  - Extracts numbered tips from AI response
+  - Removes citation markers for clean reading
+  - Error handling with graceful fallbacks
+
+### 6. Smart Reminder Pop-up System with Sound
+- ✅ **Automatic Reminder Detection**
+  - Checks for due reminders every 30 seconds
+  - Compares routine times with current time (1-minute window)
+  - Only shows reminders for uncompleted routines
+  - Works across all pages (global system in base.html)
+  
+- ✅ **Time-Based Snooze System (15 minutes)**
+  - "Later" button snoozes reminder for 15 minutes
+  - Snoozed reminders tracked with timestamps
+  - Automatic cleanup of expired snoozes
+  - Confirmation notification when snoozed
+  - Reminders reappear after snooze expires
+  - No permanent dismissal - ensures users don't miss important routines
+  
+- ✅ **Pleasant Chime Sound Notification**
+  - Web Audio API generates musical chime (C5, E5, G5, C6 notes)
+  - Persistent audio context initialized on first user interaction
+  - Complies with browser autoplay policies (Chrome/Safari)
+  - Plays automatically when reminder is due
+  - 30% volume for non-intrusive alerts
+  
+- ✅ **Animated Pop-up Modal**
+  - High-priority z-index (99999) ensures visibility
+  - Pulsing animation to draw attention
+  - Category-specific emojis (💊 medication, 🏃 exercise, 🥗 nutrition, etc.)
+  - Displays routine title, description, and scheduled time
+  - Two action buttons: "Complete Now" (green) and "Later" (gray)
+  - Backdrop blur effect for focus
+  
+- ✅ **One-Click Completion**
+  - "Complete Now" button marks routine as done
+  - Removes from snoozed list
+  - Shows celebration notification
+  - Updates nurse energy and mood on backend
+  
+- ✅ **API Endpoint: /api/check-reminders**
+  - Returns all due reminders for current user
+  - Checks against completed routines for the day
+  - Only includes active routines with reminders enabled
+  - Fast response for real-time checking
+
+### Technical Implementation Details
+- **Audio Context Management**: Single global audio context reused across all reminder sounds, properly resumed from user gestures
+- **Snooze Tracking**: Client-side Map storing reminder ID → timestamp pairs with automatic expiry cleanup
+- **Time Comparison Logic**: Minute-based checking with tolerance window to catch reminders reliably
+- **Error Handling**: Try-catch blocks with console logging for debugging
+- **Performance**: Minimal API calls (once per minute per reminder check cycle)

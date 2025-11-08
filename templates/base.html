@@ -87,24 +87,52 @@
     let currentReminderId = null;
     let reminderCheckInterval = null;
     let lastCheckedMinute = -1;
+    let snoozedReminders = new Map(); // Track snoozed reminders with timestamps (ID -> timestamp)
+    const SNOOZE_DURATION_MS = 15 * 60 * 1000; // 15 minutes snooze duration
+    let audioContextInitialized = false;
+    let globalAudioContext = null;
+    
+    // Initialize audio context on user interaction
+    function initAudioContext() {
+        if (!audioContextInitialized) {
+            globalAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+            audioContextInitialized = true;
+        }
+        // Resume context if suspended
+        if (globalAudioContext && globalAudioContext.state === 'suspended') {
+            globalAudioContext.resume();
+        }
+    }
+    
+    // Add click listener to initialize audio on first user interaction
+    document.addEventListener('click', initAudioContext, { once: true });
     
     // Play reminder sound using Web Audio API
     function playReminderSound() {
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const gainNode = audioContext.createGain();
-        gainNode.connect(audioContext.destination);
+        // Ensure audio context is initialized
+        if (!globalAudioContext) {
+            globalAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        // Resume if suspended
+        if (globalAudioContext.state === 'suspended') {
+            globalAudioContext.resume();
+        }
+        
+        const gainNode = globalAudioContext.createGain();
+        gainNode.connect(globalAudioContext.destination);
         gainNode.gain.value = 0.3;
         
         // Create a pleasant chime sound
         const frequencies = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
         frequencies.forEach((freq, index) => {
             setTimeout(() => {
-                const oscillator = audioContext.createOscillator();
+                const oscillator = globalAudioContext.createOscillator();
                 oscillator.connect(gainNode);
                 oscillator.frequency.value = freq;
                 oscillator.type = 'sine';
                 oscillator.start();
-                oscillator.stop(audioContext.currentTime + 0.3);
+                oscillator.stop(globalAudioContext.currentTime + 0.3);
             }, index * 150);
         });
     }
@@ -113,6 +141,7 @@
     async function checkForReminders() {
         const now = new Date();
         const currentMinute = now.getHours() * 60 + now.getMinutes();
+        const currentTime = now.getTime();
         
         // Only check once per minute
         if (currentMinute === lastCheckedMinute) {
@@ -120,13 +149,30 @@
         }
         lastCheckedMinute = currentMinute;
         
+        // Clean up expired snoozes
+        for (const [reminderId, snoozeTime] of snoozedReminders.entries()) {
+            if (currentTime - snoozeTime > SNOOZE_DURATION_MS) {
+                snoozedReminders.delete(reminderId);
+            }
+        }
+        
         try {
             const response = await fetch('/api/check-reminders');
             if (response.ok) {
                 const data = await response.json();
                 if (data.reminders && data.reminders.length > 0) {
-                    showReminderModal(data.reminders[0]); // Show first reminder
-                    playReminderSound();
+                    // Find first reminder that isn't currently snoozed
+                    const reminder = data.reminders.find(r => {
+                        const snoozeTime = snoozedReminders.get(r.id);
+                        if (!snoozeTime) return true; // Not snoozed, show it
+                        // Check if snooze has expired
+                        return (currentTime - snoozeTime) > SNOOZE_DURATION_MS;
+                    });
+                    
+                    if (reminder) {
+                        showReminderModal(reminder);
+                        playReminderSound();
+                    }
                 }
             }
         } catch (error) {
@@ -171,24 +217,51 @@
         modal.classList.remove('hidden');
     }
     
-    // Close reminder modal
+    // Close reminder modal (snooze for 15 minutes)
     function closeReminderModal() {
+        // Add to snoozed map with current timestamp
+        if (currentReminderId) {
+            snoozedReminders.set(currentReminderId, Date.now());
+        }
         document.getElementById('reminderModal').classList.add('hidden');
         currentReminderId = null;
+        
+        // Show snooze confirmation
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-3 rounded-lg shadow-xl z-[99999] flex items-center gap-2';
+        notification.innerHTML = `
+            <span class="material-symbols-outlined">schedule</span>
+            <span class="font-semibold">Reminder snoozed for 15 minutes</span>
+        `;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.transition = 'opacity 0.3s';
+            notification.style.opacity = '0';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
     }
     
     // Complete routine from reminder popup
     async function completeReminderFromPopup() {
         if (!currentReminderId) return;
         
+        const routineId = currentReminderId;
+        
         try {
-            const response = await fetch(`/api/complete-routine/${currentReminderId}`, {
+            const response = await fetch(`/api/complete-routine/${routineId}`, {
                 method: 'POST'
             });
             
             if (response.ok) {
                 const data = await response.json();
-                closeReminderModal();
+                
+                // Remove from snoozed map since it's now completed
+                snoozedReminders.delete(routineId);
+                
+                // Close modal
+                document.getElementById('reminderModal').classList.add('hidden');
+                currentReminderId = null;
                 
                 // Show success notification
                 const notification = document.createElement('div');
@@ -204,8 +277,6 @@
                     notification.style.opacity = '0';
                     setTimeout(() => notification.remove(), 300);
                 }, 3000);
-                
-                currentReminderId = null;
             }
         } catch (error) {
             console.error('Error completing routine:', error);
