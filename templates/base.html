@@ -6,6 +6,7 @@
     <title>{% block title %}NurseAI - Your Living Health Companion{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tour.css') }}">
     <script>
         tailwind.config = {
             theme: {
@@ -25,6 +26,7 @@
     {% block content %}{% endblock %}
     
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tour.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -124,6 +124,7 @@ def dashboard():
                          total_routines=total_routines,
                          recent_mood=recent_mood,
                          emotion_info=emotion_info,
+                         tour_completed=current_user.tour_completed,
                          quote=quote)
 
 @app.route('/api/update-mood', methods=['POST'])
@@ -155,6 +156,13 @@ def update_mood():
     db.session.commit()
     
     return jsonify({'success': True, 'nurse_mood': nurse.current_mood})
+
+@app.route('/api/complete-tour', methods=['POST'])
+@require_login
+def complete_tour():
+    current_user.tour_completed = True
+    db.session.commit()
+    return jsonify({'success': True})
 
 @app.route('/planner')
 @require_login

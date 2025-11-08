@@ -21,6 +21,7 @@ class User(UserMixin, db.Model):
     emergency_contact = db.Column(db.String, nullable=True)
     
     onboarding_completed = db.Column(db.Boolean, default=False)
+    tour_completed = db.Column(db.Boolean, default=False)
     language = db.Column(db.String, default='en')
     
     created_at = db.Column(db.DateTime, default=datetime.now)
