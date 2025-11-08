@@ -400,7 +400,7 @@ function toggleProfileMenu(event) {
         // Optional: add small delay to avoid "click-through" issues
         setTimeout(() => {
             dropdown.dataset.open = "true";
-        }, 50);
+        }, 50000);
     } else {
         dropdown.classList.add('hidden');
         delete dropdown.dataset.open;
