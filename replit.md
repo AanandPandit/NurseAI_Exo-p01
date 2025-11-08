@@ -43,6 +43,7 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Time Format Standardization:** All time displays and internal comparisons consistently use a 24-hour format.
 - **Missed Reminder Database Tracking:** A new `MissedReminder` table logs when routines pass their scheduled time without completion.
 - **AI Text Formatting:** Client-side markdown-to-HTML conversion for AI-generated content (bold, italic, line breaks, bullet points).
+- **7-Day Activity Trend Lines:** SVG-based multi-line chart showing completed (green), coming (blue), and missed (red) metrics over 7 days with normalized coordinate system and responsive scaling.
 
 ## External Dependencies
 - **Perplexity AI:** Exclusively used for all AI features (personalized greetings, chat responses, medical information, weekly insights, symptom analysis) using the `sonar` model and `PERPLEXITY_API_KEY`.
