@@ -164,14 +164,24 @@ def dashboard():
     
     co_care_score = int(nurse.energy_level * 0.8 + completion_rate * 0.2)
     
-    # Prepare 7-day analytics data
+    # Prepare 7-day analytics data with completed, coming, and missed trends
+    # Query missed reminders for the last 7 days
+    missed_count_by_day = db.session.query(MissedReminder.date, func.count(MissedReminder.id)).filter(
+        MissedReminder.user_id == current_user.id,
+        MissedReminder.date.in_(last_7_days)
+    ).group_by(MissedReminder.date).all()
+    
     analytics_data = []
     for i in range(6, -1, -1):  # Last 7 days, oldest to newest
         day = today - timedelta(days=i)
-        day_count = next((count for date, count in completed_count if date == day), 0)
+        completed = next((count for date, count in completed_count if date == day), 0)
+        missed = next((count for date, count in missed_count_by_day if date == day), 0)
+        
         analytics_data.append({
             'date': day.strftime('%a'),  # Day name (Mon, Tue, etc)
-            'count': day_count,
+            'completed': completed,
+            'missed': missed,
+            'coming': 0,  # Will be set for today only
             'is_today': (day == today)
         })
     
@@ -223,6 +233,12 @@ def dashboard():
         db.session.commit()
     except:
         db.session.rollback()
+    
+    # Update analytics_data with coming reminders for today
+    for day_data in analytics_data:
+        if day_data['is_today']:
+            day_data['coming'] = coming_reminders
+            break
     
     return render_template('dashboard.html', 
                          user=current_user,
