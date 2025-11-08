@@ -66,22 +66,30 @@
                 </div>
                 
                 <!-- Stats Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
                     <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 border-2 border-green-200">
                         <div class="text-2xl font-bold text-green-600">{{ completed_today }}</div>
-                        <div class="text-xs text-gray-600">Completed Today</div>
+                        <div class="text-xs text-gray-600">Completed</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-3 border-2 border-blue-200">
+                        <div class="text-2xl font-bold text-blue-600">{{ coming_reminders }}</div>
+                        <div class="text-xs text-gray-600">Coming</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-3 border-2 border-red-200">
+                        <div class="text-2xl font-bold text-red-600">{{ missed_reminders_today }}</div>
+                        <div class="text-xs text-gray-600">Missed</div>
                     </div>
                     <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-3 border-2 border-purple-200">
                         <div class="text-2xl font-bold text-purple-600">{{ total_routines }}</div>
-                        <div class="text-xs text-gray-600">Total Routines</div>
+                        <div class="text-xs text-gray-600">Total</div>
                     </div>
                     <div class="bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl p-3 border-2 border-orange-200">
                         <div class="text-2xl font-bold text-orange-600">{{ streak }}</div>
-                        <div class="text-xs text-gray-600">Day Streak 🔥</div>
+                        <div class="text-xs text-gray-600">Streak 🔥</div>
                     </div>
-                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-3 border-2 border-blue-200">
-                        <div class="text-2xl font-bold text-blue-600">{{ co_care_score }}</div>
-                        <div class="text-xs text-gray-600">Co-Care Score</div>
+                    <div class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-xl p-3 border-2 border-indigo-200">
+                        <div class="text-2xl font-bold text-indigo-600">{{ co_care_score }}</div>
+                        <div class="text-xs text-gray-600">Score</div>
                     </div>
                 </div>
                 
@@ -211,8 +219,8 @@
 }
 </style>
 
-<div id="improvementTipsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-modal-backdrop flex items-center justify-center hidden pt-20" onclick="closeImprovementModal(event)">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-slideIn relative" onclick="event.stopPropagation()">
+<div id="improvementTipsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden" style="z-index: var(--z-modal-backdrop);" onclick="closeImprovementModal(event)">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-slideIn relative" style="z-index: var(--z-modal-content);" onclick="event.stopPropagation()">
         <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-2xl">
             <h3 class="text-2xl font-bold flex items-center gap-2">
                 <span class="material-symbols-outlined">psychology</span>

@@ -178,6 +178,27 @@ def dashboard():
     # Calculate nurse mode (1-10 scale based on energy level)
     nurse_mode_scale = max(1, min(10, round(nurse.energy_level / 10)))
     
+    # Calculate coming and missed reminders for today
+    current_time = datetime.now().time()
+    completed_routine_ids = [c.routine_id for c in db.session.query(RoutineCompletion.routine_id).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date == today
+    ).all()]
+    
+    coming_reminders = 0
+    missed_reminders_today = 0
+    
+    for routine in routines:
+        if routine.id not in completed_routine_ids and routine.reminder_enabled and routine.time:
+            try:
+                routine_time = datetime.strptime(routine.time, '%H:%M').time()
+                if routine_time > current_time:
+                    coming_reminders += 1
+                else:
+                    missed_reminders_today += 1
+            except:
+                pass
+    
     return render_template('dashboard.html', 
                          user=current_user,
                          nurse=nurse,
@@ -185,6 +206,8 @@ def dashboard():
                          completed_today=completed_today,
                          total_routines=total_routines,
                          streak=streak,
+                         coming_reminders=coming_reminders,
+                         missed_reminders_today=missed_reminders_today,
                          recent_mood=recent_mood,
                          emotion_info=emotion_info,
                          tour_completed=current_user.tour_completed,
