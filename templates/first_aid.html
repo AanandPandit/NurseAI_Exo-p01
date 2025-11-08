@@ -21,9 +21,13 @@
                     
                     <div id="chatMessages" class="flex-1 overflow-y-auto mb-4 space-y-3">
                         {% for msg in messages %}
-                        <div class="{% if msg.role == 'user' %}text-right{% endif %}">
-                            <div class="inline-block px-4 py-2 rounded-lg {% if msg.role == 'user' %}bg-purple-100{% else %}bg-gray-100{% endif %} max-w-md">
-                                {{ msg.content }}
+                        <div class="{% if msg.role == 'user' %}text-right{% else %}text-left{% endif %} mb-3">
+                            <div class="inline-block px-4 py-3 rounded-lg {% if msg.role == 'user' %}bg-purple-100{% else %}bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 nurse-response{% endif %} max-w-2xl text-left">
+                                {% if msg.role == 'user' %}
+                                    {{ msg.content }}
+                                {% else %}
+                                    <div class="nurse-response-content">{{ msg.content|safe }}</div>
+                                {% endif %}
                             </div>
                         </div>
                         {% endfor %}
@@ -70,8 +74,50 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+<style>
+.nurse-response {
+    line-height: 1.6;
+}
+.nurse-response h1, .nurse-response h2, .nurse-response h3, .nurse-response h4 {
+    font-weight: bold;
+    margin-top: 1em;
+    margin-bottom: 0.5em;
+    color: #7c3aed;
+}
+.nurse-response strong {
+    color: #7c3aed;
+    font-weight: 700;
+}
+.nurse-response ul, .nurse-response ol {
+    margin-left: 1.5em;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+.nurse-response li {
+    margin-bottom: 0.3em;
+}
+.nurse-response p {
+    margin-bottom: 0.75em;
+}
+.nurse-response code {
+    background: #f3f4f6;
+    padding: 0.2em 0.4em;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+</style>
+
 <script>
 let isEmergency = false;
+
+// Configure marked options for better formatting
+marked.setOptions({
+    breaks: true,
+    gfm: true
+});
 
 function toggleEmergency() {
     isEmergency = !isEmergency;
@@ -79,12 +125,26 @@ function toggleEmergency() {
     if (isEmergency) {
         btn.classList.remove('bg-red-100', 'text-red-700');
         btn.classList.add('bg-red-600', 'text-white');
-        btn.textContent = '🚨 Emergency Active';
+        btn.innerHTML = '<span class="material-symbols-outlined">emergency</span> Emergency Active';
     } else {
         btn.classList.add('bg-red-100', 'text-red-700');
         btn.classList.remove('bg-red-600', 'text-white');
-        btn.textContent = '🚨 Emergency Mode';
+        btn.innerHTML = '<span class="material-symbols-outlined">emergency</span> Emergency Mode';
     }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatMarkdown(text) {
+    // Parse markdown to HTML
+    const rawHtml = marked.parse(text);
+    // Sanitize HTML to prevent XSS attacks
+    const cleanHtml = DOMPurify.sanitize(rawHtml);
+    return cleanHtml;
 }
 
 async function sendMessage() {
@@ -95,27 +155,67 @@ async function sendMessage() {
     
     const messagesDiv = document.getElementById('chatMessages');
     
-    messagesDiv.innerHTML += '<div class="text-right"><div class="inline-block px-4 py-2 rounded-lg bg-purple-100 max-w-md">' + message + '</div></div>';
+    // Display user message (escaped for security)
+    messagesDiv.innerHTML += `
+        <div class="text-right mb-3">
+            <div class="inline-block px-4 py-2 rounded-lg bg-purple-100 max-w-2xl text-left">
+                ${escapeHtml(message)}
+            </div>
+        </div>
+    `;
     
     input.value = '';
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
     
-    const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-            message: message,
-            emergency: isEmergency
-        })
-    });
-    
-    const data = await response.json();
+    // Show loading indicator
+    const loadingId = 'loading-' + Date.now();
     messagesDiv.innerHTML += `
-        <div class="text-left">
-            <div class="inline-block px-4 py-2 rounded-lg bg-gray-100 max-w-md">${data.response}</div>
+        <div class="text-left mb-3" id="${loadingId}">
+            <div class="inline-block px-4 py-2 rounded-lg bg-gray-100 max-w-2xl">
+                <span class="animate-pulse">Thinking...</span>
+            </div>
         </div>
     `;
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                message: message,
+                emergency: isEmergency
+            })
+        });
+        
+        const data = await response.json();
+        
+        // Remove loading indicator
+        document.getElementById(loadingId).remove();
+        
+        // Display nurse response with markdown formatting
+        const formattedResponse = formatMarkdown(data.response);
+        messagesDiv.innerHTML += `
+            <div class="text-left mb-3">
+                <div class="inline-block px-4 py-3 rounded-lg bg-gradient-to-br from-purple-50 to-pink-50 max-w-2xl text-left nurse-response border border-purple-200">
+                    ${formattedResponse}
+                </div>
+            </div>
+        `;
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    } catch (error) {
+        // Remove loading indicator
+        document.getElementById(loadingId).remove();
+        
+        messagesDiv.innerHTML += `
+            <div class="text-left mb-3">
+                <div class="inline-block px-4 py-2 rounded-lg bg-red-100 max-w-2xl text-red-700">
+                    Sorry, I'm having trouble connecting. Please try again.
+                </div>
+            </div>
+        `;
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
 }
 </script>
 {% endblock %}
