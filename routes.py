@@ -119,7 +119,8 @@ def dashboard():
     
     today = date.today()
     now = datetime.now()
-    current_time_str = now.strftime('%H:%M')
+    current_hour = now.hour
+    current_minute = now.minute
     
     routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
     
@@ -140,15 +141,27 @@ def dashboard():
     
     for routine in routines:
         if routine.reminder_enabled and routine.reminder_time:
-            reminder_time_str = routine.reminder_time.strftime('%H:%M') if hasattr(routine.reminder_time, 'strftime') else routine.reminder_time
+            # Parse reminder time properly
+            if hasattr(routine.reminder_time, 'hour'):
+                # It's a time object
+                reminder_hour = routine.reminder_time.hour
+                reminder_minute = routine.reminder_time.minute
+            else:
+                # It's a string, parse it
+                try:
+                    time_parts = str(routine.reminder_time).split(':')
+                    reminder_hour = int(time_parts[0])
+                    reminder_minute = int(time_parts[1])
+                except:
+                    continue
             
             # Check if routine is completed today
             is_completed = routine.id in completed_routine_ids
             
             # If not completed
             if not is_completed:
-                # Check if reminder time has passed (missed)
-                if reminder_time_str < current_time_str:
+                # Compare times properly
+                if (reminder_hour < current_hour) or (reminder_hour == current_hour and reminder_minute < current_minute):
                     missed_reminders += 1
                 else:
                     # Upcoming reminder
@@ -386,7 +399,8 @@ def planner():
     
     today = date.today()
     now = datetime.now()
-    current_time_str = now.strftime('%H:%M')
+    current_hour = now.hour
+    current_minute = now.minute
     
     completed_ids = [c.routine_id for c in RoutineCompletion.query.filter(
         RoutineCompletion.user_id == current_user.id,
@@ -402,10 +416,22 @@ def planner():
     missed_today = 0
     for routine in routines:
         if routine.reminder_enabled and routine.reminder_time:
-            reminder_time_str = routine.reminder_time.strftime('%H:%M') if hasattr(routine.reminder_time, 'strftime') else routine.reminder_time
+            # Parse reminder time properly
+            if hasattr(routine.reminder_time, 'hour'):
+                reminder_hour = routine.reminder_time.hour
+                reminder_minute = routine.reminder_time.minute
+            else:
+                try:
+                    time_parts = str(routine.reminder_time).split(':')
+                    reminder_hour = int(time_parts[0])
+                    reminder_minute = int(time_parts[1])
+                except:
+                    continue
+            
             # If reminder time has passed and not completed
-            if reminder_time_str < current_time_str and routine.id not in completed_ids:
-                missed_today += 1
+            if routine.id not in completed_ids:
+                if (reminder_hour < current_hour) or (reminder_hour == current_hour and reminder_minute < current_minute):
+                    missed_today += 1
     
     return render_template('planner.html', 
                          user=current_user, 

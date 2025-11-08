@@ -38,6 +38,81 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Clean AI Responses:** Citation markers are removed from all Perplexity AI responses for a more natural reading experience.
 - **Reminder Bell Icon:** A live, animated bell icon in the navbar indicates the count of upcoming reminders, updating in real-time.
 
+## Latest Feature Updates (Nov 8, 2025 - Part 6)
+
+### 13. Dashboard & Planner Insights Enhancement
+- ✅ **Expanded Dashboard Stats Grid (6 Cards)**
+  - Completed Today with check icon
+  - Upcoming Reminders with schedule icon
+  - Missed Reminders with warning icon
+  - Total Routines with list icon
+  - Day Streak with fire icon
+  - Co-Care Score with star icon
+  - All cards feature Material Icons + gradient backgrounds
+  - Responsive grid: 2 cols (mobile), 3 cols (tablet), 6 cols (desktop)
+
+- ✅ **Accurate Reminder Statistics**
+  - Proper time parsing for both datetime objects and string formats
+  - Handles non-zero-padded times (e.g., "9:05" and "09:05")
+  - Integer-based hour/minute comparison (no string comparison bugs)
+  - Upcoming: Reminders scheduled for later today
+  - Missed: Past reminders not yet completed
+  - Graceful error handling for malformed time data
+
+- ✅ **Planner Page Statistics**
+  - Total Completed (all-time count)
+  - Completed Today
+  - Missed Today
+  - 3-card stats grid with gradient styling
+  - Real-time updates on page load
+
+### 14. Improved Real-Time Reminder Alerts
+- ✅ **10-Second Polling for Accuracy**
+  - Reduced from 30-second to 10-second intervals
+  - Removes minute-level throttle for true real-time checking
+  - Backend compares actual current time vs reminder time
+  - Triggers popup within 10 seconds of scheduled time
+
+- ✅ **Duplicate Popup Prevention**
+  - Guards against showing the same reminder multiple times
+  - Checks `currentReminderId` before displaying modal
+  - Only shows new reminders or reminders after snooze expires
+  - Prevents notification spam during 10-second polling
+
+- ✅ **Silent Error Handling**
+  - Unauthenticated users don't see console errors
+  - Graceful 302/401 handling for reminder checks
+  - Badge automatically hides when not logged in
+
+### 15. Medical History Download Feature
+- ✅ **CSV Export Functionality**
+  - Download button in medical history header
+  - Exports all records to CSV format
+  - Columns: Date, Title, Description, Reflection, Has Attachment
+  - Filename includes user ID and current date
+  - Green gradient button with download icon
+
+- ✅ **Clean Data Export**
+  - Handles empty/null fields gracefully
+  - Properly formatted timestamps (YYYY-MM-DD HH:MM:SS)
+  - Records sorted by creation date (newest first)
+  - In-memory CSV generation (no temp files)
+
+### 16. UI/UX Polish
+- ✅ **Centered Improvement Tips Modal**
+  - Removed top padding (pt-20) that pushed modal down
+  - Properly centered using flexbox (items-center justify-center)
+  - Uses z-index CSS variables for consistent stacking
+  - Modal appears above navbar without overlap
+  - Works correctly in both light and dark themes
+
+### Technical Architecture Improvements (Part 6)
+- **Time Normalization**: Robust parsing handles legacy string data and datetime objects
+- **Efficient Polling**: 10-second intervals provide real-time feel without server overload
+- **Stateful Guards**: `currentReminderId` tracking prevents duplicate notifications
+- **CSV Export Pattern**: In-memory string buffering for clean file downloads
+- **Error Resilience**: Silent failure patterns for unauthenticated states improve UX
+
 ## External Dependencies
 - **Perplexity AI:** Exclusively used for all AI features (personalized greetings, chat responses, medical information, weekly insights, symptom analysis).
   - Model: `sonar`

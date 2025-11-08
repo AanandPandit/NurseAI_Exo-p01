@@ -87,7 +87,6 @@
     // Global reminder checker
     let currentReminderId = null;
     let reminderCheckInterval = null;
-    let lastCheckedMinute = -1;
     let snoozedReminders = new Map(); // Track snoozed reminders with timestamps (ID -> timestamp)
     const SNOOZE_DURATION_MS = 15 * 60 * 1000; // 15 minutes snooze duration
     let audioContextInitialized = false;
@@ -151,14 +150,7 @@
     // Check for reminders
     async function checkForReminders() {
         const now = new Date();
-        const currentMinute = now.getHours() * 60 + now.getMinutes();
         const currentTime = now.getTime();
-        
-        // Only check once per minute
-        if (currentMinute === lastCheckedMinute) {
-            return;
-        }
-        lastCheckedMinute = currentMinute;
         
         // Clean up expired snoozes
         for (const [reminderId, snoozeTime] of snoozedReminders.entries()) {
@@ -181,6 +173,11 @@
                     });
                     
                     if (reminder) {
+                        // Check if we're already showing this reminder (prevent duplicates)
+                        if (currentReminderId === reminder.id) {
+                            return; // Modal already open for this reminder
+                        }
+                        
                         // Show in-app modal
                         showReminderModal(reminder);
                         playReminderSound();
