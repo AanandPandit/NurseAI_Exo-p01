@@ -263,9 +263,10 @@ async function selectEmotion(emotion) {
     event.target.closest('.emotion-btn').classList.add('selected');
     
     // Show loading state (bottom-right, no auto-remove)
-    const loadingNotif = showNotification('Getting personalized tips...', 'info', false, 'bottom');
-    
+    let loadingNotif = null;
     try {
+        loadingNotif = showNotification('Getting personalized tips...', 'info', false, 'bottom');
+        
         const response = await fetch('/api/select-emotion', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},

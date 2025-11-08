@@ -175,7 +175,14 @@ Using the provided schema file:
 python database_schema.py
 ```
 
-Or let the application auto-create tables on first run.
+To view schema information:
+```bash
+python database_schema.py --info
+```
+
+To verify the schema matches the application models, you can compare the created tables with `models.py`.
+
+Or let the application auto-create tables on first run (recommended for Replit environment).
 
 4. **Configure Environment**
 
