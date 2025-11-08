@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include 'nav_traditional.html' %}
+
+<div class="trad-container">
+    <div class="grid" style="grid-template-columns: 1fr 280px; gap: 16px;">
+        <!-- Main Content Area -->
+        <div>
+            <!-- Greeting Panel -->
+            <div class="trad-panel">
+                <div class="trad-panel-header">
+                    Welcome, {{ user.name or user.first_name }}
+                </div>
+                <div class="trad-panel-body" style="padding: 12px;">
+                    <span style="font-size: 12px; color: var(--trad-text-medium);">
+                        System Status: Online • Last Login: Today
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Mood Entry Panel -->
+            <div class="trad-panel">
+                <div class="trad-panel-header" data-tour="feelings">
+                    Daily Mood Entry
+                </div>
+                <div class="trad-panel-body">
+                    <!-- Collapsed View -->
+                    <div id="feelingCollapsed" class="hidden">
+                        <div style="display: flex; align-items: center; justify-between;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <span id="selectedEmotionIcon" style="font-size: 28px;"></span>
+                                <div>
+                                    <div style="font-size: 11px; color: var(--trad-text-medium);">Current Mood:</div>
+                                    <div id="selectedEmotionText" style="font-size: 14px; font-weight: 600; text-transform: capitalize;"></div>
+                                </div>
+                            </div>
+                            <button onclick="toggleFeelingSelector()" class="trad-button">
+                                Update Mood
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Expanded View -->
+                    <div id="feelingExpanded">
+                        <label class="trad-label">How are you feeling today?</label>
+                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px;">
+                            <button onclick="selectEmotion('happy')" class="trad-emotion-btn" data-emotion="happy">
+                                <span style="font-size: 24px;">😊</span>
+                                <span style="font-size: 11px;">Happy</span>
+                            </button>
+                            <button onclick="selectEmotion('sad')" class="trad-emotion-btn" data-emotion="sad">
+                                <span style="font-size: 24px;">😢</span>
+                                <span style="font-size: 11px;">Sad</span>
+                            </button>
+                            <button onclick="selectEmotion('anxious')" class="trad-emotion-btn" data-emotion="anxious">
+                                <span style="font-size: 24px;">😰</span>
+                                <span style="font-size: 11px;">Anxious</span>
+                            </button>
+                            <button onclick="selectEmotion('calm')" class="trad-emotion-btn" data-emotion="calm">
+                                <span style="font-size: 24px;">😌</span>
+                                <span style="font-size: 11px;">Calm</span>
+                            </button>
+                            <button onclick="selectEmotion('energetic')" class="trad-emotion-btn" data-emotion="energetic">
+                                <span style="font-size: 24px;">⚡</span>
+                                <span style="font-size: 11px;">Energetic</span>
+                            </button>
+                            <button onclick="selectEmotion('tired')" class="trad-emotion-btn" data-emotion="tired">
+                                <span style="font-size: 24px;">😴</span>
+                                <span style="font-size: 11px;">Tired</span>
+                            </button>
+                            <button onclick="selectEmotion('frustrated')" class="trad-emotion-btn" data-emotion="frustrated">
+                                <span style="font-size: 24px;">😤</span>
+                                <span style="font-size: 11px;">Frustrated</span>
+                            </button>
+                            <button onclick="selectEmotion('excited')" class="trad-emotion-btn" data-emotion="excited">
+                                <span style="font-size: 24px;">🎉</span>
+                                <span style="font-size: 11px;">Excited</span>
+                            </button>
+                            <button onclick="selectEmotion('worried')" class="trad-emotion-btn" data-emotion="worried">
+                                <span style="font-size: 24px;">😟</span>
+                                <span style="font-size: 11px;">Worried</span>
+                            </button>
+                            <button onclick="selectEmotion('content')" class="trad-emotion-btn" data-emotion="content">
+                                <span style="font-size: 24px;">😊</span>
+                                <span style="font-size: 11px;">Content</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Grid -->
+            <div class="trad-grid trad-grid-3" style="margin-bottom: 16px;">
+                <div class="trad-widget" data-tour="stats">
+                    <div class="trad-widget-title">Completed Today</div>
+                    <div class="trad-widget-value" data-stat="completed" style="color: var(--trad-success-green);">{{ completed_today }}</div>
+                </div>
+                <div class="trad-widget">
+                    <div class="trad-widget-title">Coming Up</div>
+                    <div class="trad-widget-value" data-stat="coming" style="color: var(--trad-primary-blue);">{{ coming_reminders }}</div>
+                </div>
+                <div class="trad-widget">
+                    <div class="trad-widget-title">Missed</div>
+                    <div class="trad-widget-value" data-stat="missed" style="color: var(--trad-error-red);">{{ missed_reminders_today }}</div>
+                </div>
+            </div>
+            
+            <div class="trad-grid trad-grid-3" style="margin-bottom: 16px;">
+                <div class="trad-widget">
+                    <div class="trad-widget-title">Total Routines</div>
+                    <div class="trad-widget-value" data-stat="total">{{ total_routines }}</div>
+                </div>
+                <div class="trad-widget">
+                    <div class="trad-widget-title">Day Streak</div>
+                    <div class="trad-widget-value" data-stat="streak" style="color: var(--trad-warning-yellow);">{{ streak }}</div>
+                </div>
+                <div class="trad-widget">
+                    <div class="trad-widget-title">Co-Care Score</div>
+                    <div class="trad-widget-value" data-stat="score" style="color: var(--trad-primary-blue);">{{ co_care_score }}</div>
+                </div>
+            </div>
+            
+            <!-- 7-Day Activity Chart -->
+            <div class="trad-panel" data-tour="chart">
+                <div class="trad-panel-header">
+                    📊 7-Day Activity Report
+                </div>
+                <div class="trad-panel-body">
+                    <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 120px; gap: 4px;">
+                        {% for day_data in analytics_data %}
+                        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                            <div style="width: 100%; background: linear-gradient(to top, var(--trad-primary-blue), var(--trad-header-blue)); border: 1px solid var(--trad-border-grey); min-height: 4px; height: {{ (day_data.count * 20) if day_data.count > 0 else 4 }}px;"></div>
+                            <div style="font-size: 10px; font-weight: {% if day_data.is_today %}600{% else %}400{% endif %}; color: {% if day_data.is_today %}var(--trad-primary-blue){% else %}var(--trad-text-medium){% endif %};">
+                                {{ day_data.date }}
+                            </div>
+                            <div style="font-size: 10px; color: var(--trad-text-light);">{{ day_data.count }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Nurse Info Sidebar -->
+        <div>
+            <div class="trad-panel" data-tour="nurse-emotion">
+                <div class="trad-panel-header">
+                    AI Assistant: {{ nurse.nurse_name }}
+                </div>
+                <div class="trad-panel-body" style="text-align: center;">
+                    {% if nurse.nurse_avatar %}
+                    <img src="{{ url_for('static', filename='assets/nurse/avatars/' + nurse.nurse_avatar) }}" 
+                         alt="{{ nurse.nurse_name }}" 
+                         style="width: 80px; height: 80px; margin: 0 auto 12px; border: 2px solid var(--trad-border-grey); background: white; padding: 4px;">
+                    {% endif %}
+                    
+                    <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">{{ nurse.nurse_name }}</div>
+                    
+                    <!-- Nurse Mode Level -->
+                    <div style="background: #F0F5FB; border: 1px solid var(--trad-border-grey); padding: 8px; margin-bottom: 12px;">
+                        <div style="font-size: 11px; color: var(--trad-text-medium); margin-bottom: 4px;">Energy Level</div>
+                        <div style="display: flex; justify-content: center; gap: 2px;">
+                            {% for i in range(1, 11) %}
+                            <div style="width: 8px; height: 20px; background: {% if i <= nurse_mode_scale %}var(--trad-primary-blue){% else %}#DDDDDD{% endif %}; border: 1px solid var(--trad-border-grey);"></div>
+                            {% endfor %}
+                        </div>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--trad-primary-blue); margin-top: 4px;">{{ nurse_mode_scale }}/10</div>
+                    </div>
+                    
+                    <!-- Heartbeat Indicator -->
+                    <div style="background: white; border: 1px solid var(--trad-border-grey); padding: 8px; margin-bottom: 12px;">
+                        <div style="font-size: 11px; color: var(--trad-text-medium); margin-bottom: 4px;">System Status</div>
+                        <div style="color: var(--trad-success-green); font-weight: 600; font-size: 12px;">● Active</div>
+                        <div style="font-size: 10px; color: var(--trad-text-medium);">{{ nurse.heartbeat_speed|title }}</div>
+                    </div>
+                    
+                    <!-- Current Emotion -->
+                    <div style="background: #F8FBFF; border: 1px solid var(--trad-border-grey); padding: 8px;">
+                        <div style="font-size: 11px; color: var(--trad-text-medium); margin-bottom: 4px;">Current State</div>
+                        <div style="font-size: 20px; margin-bottom: 4px;">{{ emotion_info.emoji }}</div>
+                        <div style="font-weight: 600; font-size: 12px; margin-bottom: 4px;">{{ emotion_info.label }}</div>
+                        <p style="font-size: 10px; color: var(--trad-text-medium); font-style: italic; margin: 0;">{{ emotion_info.message }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Improvement Tips Modal (Traditional) -->
+<div id="improvementTipsModal" class="trad-modal-overlay" style="display: none;" onclick="closeImprovementModal(event)">
+    <div class="trad-modal" onclick="event.stopPropagation()">
+        <div class="trad-modal-header">
+            <span id="tipsModalTitle">AI Health Recommendations</span>
+        </div>
+        <div class="trad-modal-body">
+            <p id="nurseMessage" style="font-size: 12px; font-style: italic; margin-bottom: 12px; padding: 8px; background: #F8FBFF; border-left: 3px solid var(--trad-primary-blue);"></p>
+            <div id="tipsList" style="font-size: 12px;">
+                <!-- Tips will be inserted here -->
+            </div>
+        </div>
+        <div class="trad-modal-footer">
+            <button onclick="closeImprovementModal()" class="trad-button trad-button-primary">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.trad-emotion-btn {
+    background: white;
+    border: 1px solid var(--trad-border-grey);
+    padding: 8px 4px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.1s ease;
+}
+
+.trad-emotion-btn:hover {
+    background: var(--trad-hover-blue);
+    border-color: var(--trad-primary-blue);
+}
+
+.trad-emotion-btn.selected {
+    background: #E3F2FD;
+    border-color: var(--trad-primary-blue);
+    border-width: 2px;
+}
+
+@media (max-width: 992px) {
+    .trad-container > .grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+
+<script>
+// Emotion mappings
+const emotionEmojis = {
+    'happy': '😊',
+    'sad': '😢',
+    'anxious': '😰',
+    'calm': '😌',
+    'energetic': '⚡',
+    'tired': '😴',
+    'frustrated': '😤',
+    'excited': '🎉',
+    'worried': '😟',
+    'content': '😊'
+};
+
+function toggleFeelingSelector() {
+    const expanded = document.getElementById('feelingExpanded');
+    const collapsed = document.getElementById('feelingCollapsed');
+    
+    if (expanded.classList.contains('hidden')) {
+        expanded.classList.remove('hidden');
+        collapsed.classList.add('hidden');
+    } else {
+        expanded.classList.add('hidden');
+        collapsed.classList.remove('hidden');
+    }
+}
+
+function updateCollapsedView(emotion) {
+    const iconElement = document.getElementById('selectedEmotionIcon');
+    const textElement = document.getElementById('selectedEmotionText');
+    
+    if (iconElement && textElement) {
+        iconElement.textContent = emotionEmojis[emotion] || '😊';
+        textElement.textContent = emotion;
+        
+        document.getElementById('feelingExpanded').classList.add('hidden');
+        document.getElementById('feelingCollapsed').classList.remove('hidden');
+    }
+}
+
+async function selectEmotion(emotion) {
+    // Visual feedback
+    document.querySelectorAll('.trad-emotion-btn').forEach(btn => btn.classList.remove('selected'));
+    event.target.closest('.trad-emotion-btn').classList.add('selected');
+    
+    try {
+        const response = await fetch('/api/select-emotion', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({feeling: emotion})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Update collapsed view
+            updateCollapsedView(emotion);
+            
+            // Show AI tips if provided
+            if (data.improvement_tips && data.improvement_tips.length > 0) {
+                showImprovementTips(emotion, data.improvement_tips, data.nurse_message);
+            }
+        }
+    } catch (error) {
+        console.error('Error selecting emotion:', error);
+        alert('Failed to save your mood. Please try again.');
+    }
+}
+
+function showImprovementTips(emotion, tips, nurseMessage) {
+    const modal = document.getElementById('improvementTipsModal');
+    const messageEl = document.getElementById('nurseMessage');
+    const tipsListEl = document.getElementById('tipsList');
+    const titleEl = document.getElementById('tipsModalTitle');
+    
+    titleEl.textContent = `Health Tips for ${emotion.charAt(0).toUpperCase() + emotion.slice(1)} Mood`;
+    messageEl.textContent = nurseMessage || 'Here are some personalized recommendations:';
+    
+    // Format tips
+    let tipsHTML = '<ul style="list-style: disc; padding-left: 20px; margin: 0;">';
+    tips.forEach(tip => {
+        // Remove citation markers
+        const cleanTip = tip.replace(/\[\d+\]/g, '').trim();
+        tipsHTML += `<li style="margin-bottom: 8px;">${cleanTip}</li>`;
+    });
+    tipsHTML += '</ul>';
+    
+    tipsListEl.innerHTML = tipsHTML;
+    modal.style.display = 'flex';
+}
+
+function closeImprovementModal(event) {
+    if (!event || event.target === event.currentTarget) {
+        document.getElementById('improvementTipsModal').style.display = 'none';
+    }
+}
+
+// Check if user already selected mood today and collapse if yes
+document.addEventListener('DOMContentLoaded', async function() {
+    try {
+        const response = await fetch('/api/recent-mood');
+        if (response.ok) {
+            const data = await response.json();
+            if (data.mood && data.mood.feeling) {
+                updateCollapsedView(data.mood.feeling);
+            }
+        }
+    } catch (error) {
+        console.log('Could not check recent mood');
+    }
+});
+
+// Auto-update dashboard stats every 30 seconds
+async function updateDashboardStats() {
+    try {
+        const response = await fetch('/api/dashboard-stats');
+        if (response.ok) {
+            const stats = await response.json();
+            
+            const completedElem = document.querySelector('[data-stat="completed"]');
+            const comingElem = document.querySelector('[data-stat="coming"]');
+            const missedElem = document.querySelector('[data-stat="missed"]');
+            const totalElem = document.querySelector('[data-stat="total"]');
+            const streakElem = document.querySelector('[data-stat="streak"]');
+            const scoreElem = document.querySelector('[data-stat="score"]');
+            
+            if (completedElem) completedElem.textContent = stats.completed_today;
+            if (comingElem) comingElem.textContent = stats.coming_reminders;
+            if (missedElem) missedElem.textContent = stats.missed_reminders_today;
+            if (totalElem) totalElem.textContent = stats.total_routines;
+            if (streakElem) streakElem.textContent = stats.streak;
+            if (scoreElem) scoreElem.textContent = stats.co_care_score;
+        }
+    } catch (error) {
+        console.log('Could not update dashboard stats');
+    }
+}
+
+// Update stats every 30 seconds
+setInterval(updateDashboardStats, 30000);
+</script>
+
+{% endblock %}
