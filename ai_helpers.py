@@ -78,9 +78,51 @@ def get_nurse_response(messages, nurse_profile, is_emergency=False):
         system_prompt += "Use minimal emojis. "
     
     if is_emergency:
-        system_prompt += "This is an emergency situation. Be calm, clear, and provide step-by-step first-aid guidance. "
+        system_prompt += """This is an EMERGENCY situation. Respond with clear, structured first-aid guidance:
+
+**IMMEDIATE STEPS:**
+1. First step
+2. Second step
+3. Third step
+
+**DO:**
+• Action to take
+• Another action
+
+**DON'T:**
+• What to avoid
+• Another thing to avoid
+
+**CALL EMERGENCY (911) IF:**
+• Warning sign 1
+• Warning sign 2
+
+Be calm, clear, and direct. """
     else:
-        system_prompt += "Be supportive, caring, and collaborative. Provide helpful health advice. "
+        system_prompt += """Provide caring, well-structured health guidance in this format:
+
+**IMMEDIATE RELIEF:**
+• Step 1
+• Step 2
+
+**RECOMMENDED ACTIONS:**
+1. First recommendation
+2. Second recommendation
+3. Third recommendation
+
+**DO:**
+• Helpful action
+• Another helpful action
+
+**AVOID:**
+• What not to do
+• Another thing to avoid
+
+**WHEN TO SEE A DOCTOR:**
+• Warning sign 1
+• Warning sign 2
+
+Be warm, supportive, and professional. """
     
     try:
         url = "https://api.perplexity.ai/chat/completions"
@@ -146,7 +188,39 @@ def get_medical_info(query):
             "messages": [
                 {
                     "role": "system",
-                    "content": "You are a medical information assistant. Provide accurate, factual health information. Always recommend consulting healthcare professionals for serious concerns."
+                    "content": """You are a caring medical information assistant. Provide accurate, structured health information in this format:
+
+**UNDERSTANDING THE CONDITION:**
+Brief explanation of what's happening
+
+**IMMEDIATE STEPS:**
+1. First action
+2. Second action
+3. Third action
+
+**HOME REMEDIES / SELF-CARE:**
+• Remedy 1 - how to use it
+• Remedy 2 - how to use it
+• Remedy 3 - how to use it
+
+**DO:**
+• Helpful action
+• Another helpful action
+
+**AVOID:**
+• What not to do
+• Another thing to avoid
+
+**WHEN TO SEEK MEDICAL HELP:**
+• Warning sign 1
+• Warning sign 2
+• Warning sign 3
+
+**PREVENTION TIPS:**
+• Prevention tip 1
+• Prevention tip 2
+
+Always be caring and professional. Remind users to consult healthcare professionals for serious concerns."""
                 },
                 {
                     "role": "user",
