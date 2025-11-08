@@ -12,6 +12,32 @@
                         <span class="material-symbols-outlined text-purple-600">event_note</span>
                         Co-Care Planner
                     </h2>
+                    
+                    <!-- Stats Row -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border-2 border-green-200 text-center">
+                            <div class="flex items-center justify-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-green-600 text-2xl">check_circle</span>
+                                <div class="text-3xl font-bold text-green-600">{{ total_completed }}</div>
+                            </div>
+                            <div class="text-sm text-gray-600 font-medium">Total Completed</div>
+                        </div>
+                        <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border-2 border-blue-200 text-center">
+                            <div class="flex items-center justify-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-blue-600 text-2xl">today</span>
+                                <div class="text-3xl font-bold text-blue-600">{{ completed_ids|length }}</div>
+                            </div>
+                            <div class="text-sm text-gray-600 font-medium">Completed Today</div>
+                        </div>
+                        <div class="bg-gradient-to-br from-red-50 to-rose-50 rounded-xl p-4 border-2 border-red-200 text-center">
+                            <div class="flex items-center justify-center gap-2 mb-2">
+                                <span class="material-symbols-outlined text-red-600 text-2xl">warning</span>
+                                <div class="text-3xl font-bold text-red-600">{{ missed_today }}</div>
+                            </div>
+                            <div class="text-sm text-gray-600 font-medium">Missed Today</div>
+                        </div>
+                    </div>
+                    
                     <button onclick="showAddRoutineModal()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg font-bold hover:shadow-xl transition-all">
                         + Add New Routine
                     </button>

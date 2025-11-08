@@ -385,12 +385,35 @@ def planner():
     routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
     
     today = date.today()
+    now = datetime.now()
+    current_time_str = now.strftime('%H:%M')
+    
     completed_ids = [c.routine_id for c in RoutineCompletion.query.filter(
         RoutineCompletion.user_id == current_user.id,
         RoutineCompletion.date == today
     ).all()]
     
-    return render_template('planner.html', user=current_user, nurse=nurse, routines=routines, completed_ids=completed_ids)
+    # Calculate total completed (all time)
+    total_completed = db.session.query(RoutineCompletion).filter(
+        RoutineCompletion.user_id == current_user.id
+    ).count()
+    
+    # Calculate missed reminders for today
+    missed_today = 0
+    for routine in routines:
+        if routine.reminder_enabled and routine.reminder_time:
+            reminder_time_str = routine.reminder_time.strftime('%H:%M') if hasattr(routine.reminder_time, 'strftime') else routine.reminder_time
+            # If reminder time has passed and not completed
+            if reminder_time_str < current_time_str and routine.id not in completed_ids:
+                missed_today += 1
+    
+    return render_template('planner.html', 
+                         user=current_user, 
+                         nurse=nurse, 
+                         routines=routines, 
+                         completed_ids=completed_ids,
+                         total_completed=total_completed,
+                         missed_today=missed_today)
 
 @app.route('/api/add-routine', methods=['POST'])
 @require_login
