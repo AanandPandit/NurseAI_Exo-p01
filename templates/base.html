@@ -214,9 +214,12 @@
                         }
                     }
                 }
+            } else if (response.status === 302 || response.status === 401) {
+                // User not authenticated - silently ignore
+                return;
             }
         } catch (error) {
-            console.error('Error checking reminders:', error);
+            // Silently fail - likely user is not authenticated or network error
         }
     }
     
@@ -340,9 +343,13 @@
                 } else {
                     badge.classList.add('hidden');
                 }
+            } else if (response.status === 302 || response.status === 401) {
+                // User not authenticated - hide badge silently
+                badge.classList.add('hidden');
             }
         } catch (error) {
-            console.error('Error updating reminder badge:', error);
+            // Silently fail - likely user is not authenticated or network error
+            badge.classList.add('hidden');
         }
     }
     
