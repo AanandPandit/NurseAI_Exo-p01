@@ -70,3 +70,6 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Automatic Tour After Signup:** Implemented onboarding tour auto-trigger when users complete signup, with URL parameter cleanup for clean navigation
 - **Responsive Personalized Tips Modal:** Fixed modal to properly fit within viewport (90vh max-height) with scrollable content area, preventing overflow on long AI-generated tips
 - **Reminder Calculation Bug Fix:** Fixed logic for calculating missed and coming reminders across dashboard, planner, and stats API to properly handle edge cases (None values, empty strings, False states) with explicit checks and error logging
+- **Duration-Aware Routine Tracking:** Implemented smart routine expiration system where time-boxed routines (7 days, 2 weeks, 1 month, etc.) automatically stop counting toward coming/missed metrics after their duration expires, while "ongoing" routines remain active indefinitely
+- **Created Date Display:** Added "Created [date]" badge to routine cards in planner with calendar icon for better tracking and context
+- **Robust Duration Parser:** Created `is_routine_within_duration()` helper function supporting all duration formats (days, weeks, months, years, ongoing) with comprehensive error handling, validation, and expiry logging for debugging
