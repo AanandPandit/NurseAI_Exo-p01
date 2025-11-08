@@ -151,9 +151,15 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
   - Gracefully handles missing tokens
   - Prevents crashes during logout process
   
+- ✅ **API Endpoint Authentication**
+  - API endpoints return 401 Unauthorized instead of redirecting
+  - Prevents multiple simultaneous OAuth flows
+  - Only page navigation triggers OAuth redirect
+  
 - ✅ **Improved Reliability**
   - Fixed login → logout → re-login flow
   - No more CSRF state mismatch errors
+  - Single OAuth flow at a time
   - Seamless authentication experience
 
 ### Technical Implementation Summary
