@@ -400,20 +400,22 @@
 }
 </style>
 
-<div id="improvementTipsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden" style="z-index: var(--z-modal-backdrop);" onclick="closeImprovementModal(event)">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-slideIn relative" style="z-index: var(--z-modal-content);" onclick="event.stopPropagation()">
-        <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-2xl">
+<div id="improvementTipsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden" style="z-index: var(--z-modal-backdrop);" onclick="closeImprovementModal(event)">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col animate-slideIn relative" style="z-index: var(--z-modal-content);" onclick="event.stopPropagation()">
+        <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-2xl flex-shrink-0">
             <h3 class="text-2xl font-bold flex items-center gap-2">
                 <span class="material-symbols-outlined">psychology</span>
                 <span id="tipsModalTitle">Ways to Improve</span>
             </h3>
         </div>
-        <div class="p-6">
+        <div class="p-6 overflow-y-auto flex-1">
             <p id="nurseMessage" class="text-gray-700 dark:text-gray-300 mb-4 italic font-medium"></p>
             <div id="tipsList" class="space-y-3">
                 <!-- Tips will be inserted here -->
             </div>
-            <button onclick="closeImprovementModal()" class="mt-6 w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-bold hover:shadow-lg transition-all">
+        </div>
+        <div class="p-6 pt-0 flex-shrink-0">
+            <button onclick="closeImprovementModal()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-bold hover:shadow-lg transition-all">
                 Got it! 💙
             </button>
         </div>
@@ -717,5 +719,19 @@ function hideChartTooltip() {
     const tooltip = document.getElementById('chartTooltip');
     tooltip.classList.add('hidden');
 }
+
+// Check if this is first time after signup and trigger tour
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('first_time') === 'true') {
+        // Remove the parameter from URL without reloading
+        window.history.replaceState({}, document.title, '/dashboard');
+        
+        // Start the tour after a brief delay
+        if (typeof startTourIfNeeded === 'function') {
+            startTourIfNeeded({{ 'true' if tour_completed else 'false' }});
+        }
+    }
+});
 </script>
 {% endblock %}

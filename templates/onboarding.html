@@ -342,7 +342,7 @@ async function completeOnboarding() {
         const result = await response.json();
         
         if (response.ok) {
-            window.location.href = '/dashboard';
+            window.location.href = '/dashboard?first_time=true';
         } else {
             alert(result.error || 'Failed to complete onboarding. Please try again.');
         }
