@@ -6,6 +6,7 @@
     animation: heartbeat-fast 0.8s ease-in-out infinite;
 }
 
+
 .heartbeat-slow {
     animation: heartbeat-slow 2.5s ease-in-out infinite;
 }
