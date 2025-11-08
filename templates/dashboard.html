@@ -112,116 +112,181 @@
                     </div>
                 </div>
                 
-                <!-- 7-Day Analytics Trends -->
-                <div class="bg-white/80 backdrop-blur rounded-2xl p-4 shadow-lg">
-                    <h3 class="font-bold mb-3 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-purple-600">show_chart</span>
-                        7-Day Activity Trends
-                    </h3>
-                    
-                    <!-- Legend -->
-                    <div class="flex items-center justify-center gap-4 mb-3 text-xs">
-                        <div class="flex items-center gap-1">
-                            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
-                            <span class="text-gray-600">Completed</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
-                            <span class="text-gray-600">Coming</span>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
-                            <span class="text-gray-600">Missed</span>
+                <!-- 7-Day Analytics Trends - Modern Chart -->
+                <div class="bg-gradient-to-br from-white to-purple-50/30 backdrop-blur rounded-3xl p-6 shadow-xl border border-purple-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-xl flex items-center gap-2">
+                            <span class="material-symbols-outlined text-purple-600 text-2xl">insights</span>
+                            7-Day Activity Trends
+                        </h3>
+                        <!-- Animated Legend Pills -->
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full shadow-sm">
+                                <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                                <span class="font-medium">Completed</span>
+                            </div>
+                            <div class="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-full shadow-sm">
+                                <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                                <span class="font-medium">Coming</span>
+                            </div>
+                            <div class="flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-red-500 to-rose-500 text-white rounded-full shadow-sm">
+                                <div class="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                                <span class="font-medium">Missed</span>
+                            </div>
                         </div>
                     </div>
                     
-                    <!-- Chart Container -->
-                    <div class="relative h-48 mb-2 flex gap-2">
+                    <!-- Modern Chart Container -->
+                    <div class="relative h-64 mb-2 flex gap-3 bg-gradient-to-br from-gray-50/50 to-white rounded-2xl p-4 border border-gray-100">
                         <!-- Calculate max value for scaling -->
                         {% set max_value = [analytics_data|map(attribute='completed')|max, analytics_data|map(attribute='coming')|max, analytics_data|map(attribute='missed')|max]|max %}
                         {% set max_value = max_value if max_value > 0 else 1 %}
                         
-                        <!-- Y-axis labels -->
-                        <div class="flex flex-col justify-between text-xs text-gray-500 pr-2 py-2">
-                            <span>{{ max_value }}</span>
-                            <span>{{ (max_value * 0.75)|round|int }}</span>
-                            <span>{{ (max_value * 0.5)|round|int }}</span>
-                            <span>{{ (max_value * 0.25)|round|int }}</span>
-                            <span>0</span>
+                        <!-- Modern Y-axis labels with gradient -->
+                        <div class="flex flex-col justify-between text-xs font-semibold pr-3 py-3">
+                            <span class="text-purple-600">{{ max_value }}</span>
+                            <span class="text-purple-500">{{ (max_value * 0.75)|round|int }}</span>
+                            <span class="text-purple-400">{{ (max_value * 0.5)|round|int }}</span>
+                            <span class="text-purple-300">{{ (max_value * 0.25)|round|int }}</span>
+                            <span class="text-purple-200">0</span>
                         </div>
                         
-                        <!-- Chart area with padding -->
-                        <div class="flex-1 relative">
-                            <!-- Grid Lines -->
-                            <div class="absolute inset-0 flex flex-col justify-between py-2">
-                                <div class="border-b border-gray-100"></div>
-                                <div class="border-b border-gray-100"></div>
-                                <div class="border-b border-gray-100"></div>
-                                <div class="border-b border-gray-100"></div>
-                                <div class="border-b border-gray-200"></div>
+                        <!-- Chart area with glassmorphic style -->
+                        <div class="flex-1 relative bg-white/60 backdrop-blur-sm rounded-xl border border-gray-100 shadow-inner">
+                            <!-- Animated Grid Lines -->
+                            <div class="absolute inset-0 flex flex-col justify-between p-3">
+                                <div class="border-b border-dashed border-purple-100"></div>
+                                <div class="border-b border-dashed border-purple-100"></div>
+                                <div class="border-b border-dashed border-purple-100"></div>
+                                <div class="border-b border-dashed border-purple-100"></div>
+                                <div class="border-b border-purple-200"></div>
                             </div>
                             
-                            <!-- SVG for trend lines with padding -->
+                            <!-- SVG for modern gradient-filled trend areas -->
                             <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                                <!-- Completed Line (Green) -->
+                                <defs>
+                                    <!-- Gradient definitions for filled areas -->
+                                    <linearGradient id="completedGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:rgb(34,197,94);stop-opacity:0.3" />
+                                        <stop offset="100%" style="stop-color:rgb(34,197,94);stop-opacity:0.05" />
+                                    </linearGradient>
+                                    <linearGradient id="comingGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:rgb(59,130,246);stop-opacity:0.3" />
+                                        <stop offset="100%" style="stop-color:rgb(59,130,246);stop-opacity:0.05" />
+                                    </linearGradient>
+                                    <linearGradient id="missedGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:rgb(239,68,68);stop-opacity:0.3" />
+                                        <stop offset="100%" style="stop-color:rgb(239,68,68);stop-opacity:0.05" />
+                                    </linearGradient>
+                                </defs>
+                                
+                                <!-- Filled Areas with Gradient -->
+                                <path 
+                                    d="M 0,100 {% for i in range(7) %}L {{ (i * 100 / 6)|round(2) }},{{ 5 + ((100 - (analytics_data[i].completed * 100 / max_value)) * 0.9)|round(2) }} {% endfor %}L 100,100 Z"
+                                    fill="url(#completedGradient)"
+                                    class="chart-area-completed"
+                                    style="animation: fadeInUp 0.8s ease-out;"
+                                />
+                                <path 
+                                    d="M 0,100 {% for i in range(7) %}L {{ (i * 100 / 6)|round(2) }},{{ 5 + ((100 - (analytics_data[i].coming * 100 / max_value)) * 0.9)|round(2) }} {% endfor %}L 100,100 Z"
+                                    fill="url(#comingGradient)"
+                                    class="chart-area-coming"
+                                    style="animation: fadeInUp 1s ease-out;"
+                                />
+                                <path 
+                                    d="M 0,100 {% for i in range(7) %}L {{ (i * 100 / 6)|round(2) }},{{ 5 + ((100 - (analytics_data[i].missed * 100 / max_value)) * 0.9)|round(2) }} {% endfor %}L 100,100 Z"
+                                    fill="url(#missedGradient)"
+                                    class="chart-area-missed"
+                                    style="animation: fadeInUp 1.2s ease-out;"
+                                />
+                                
+                                <!-- Smooth stroke lines -->
                                 <polyline 
                                     points="{% for i in range(7) %}{{ (i * 100 / 6)|round(2) }},{{ 5 + ((100 - (analytics_data[i].completed * 100 / max_value)) * 0.9)|round(2) }}{% if not loop.last %} {% endif %}{% endfor %}"
                                     fill="none"
-                                    stroke="rgb(34, 197, 94)"
-                                    stroke-width="2.5"
+                                    stroke="rgb(34,197,94)"
+                                    stroke-width="3"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                     vector-effect="non-scaling-stroke"
+                                    class="drop-shadow-sm"
+                                    style="filter: drop-shadow(0 2px 4px rgba(34,197,94,0.3)); animation: drawLine 1.5s ease-out;"
                                 />
-                                
-                                <!-- Coming Line (Blue) -->
                                 <polyline 
                                     points="{% for i in range(7) %}{{ (i * 100 / 6)|round(2) }},{{ 5 + ((100 - (analytics_data[i].coming * 100 / max_value)) * 0.9)|round(2) }}{% if not loop.last %} {% endif %}{% endfor %}"
                                     fill="none"
-                                    stroke="rgb(59, 130, 246)"
-                                    stroke-width="2.5"
+                                    stroke="rgb(59,130,246)"
+                                    stroke-width="3"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                     vector-effect="non-scaling-stroke"
+                                    style="filter: drop-shadow(0 2px 4px rgba(59,130,246,0.3)); animation: drawLine 1.7s ease-out;"
                                 />
-                                
-                                <!-- Missed Line (Red) -->
                                 <polyline 
                                     points="{% for i in range(7) %}{{ (i * 100 / 6)|round(2) }},{{ 5 + ((100 - (analytics_data[i].missed * 100 / max_value)) * 0.9)|round(2) }}{% if not loop.last %} {% endif %}{% endfor %}"
                                     fill="none"
-                                    stroke="rgb(239, 68, 68)"
-                                    stroke-width="2.5"
+                                    stroke="rgb(239,68,68)"
+                                    stroke-width="3"
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                     vector-effect="non-scaling-stroke"
+                                    style="filter: drop-shadow(0 2px 4px rgba(239,68,68,0.3)); animation: drawLine 1.9s ease-out;"
                                 />
                                 
-                                <!-- Interactive Data points with hover areas -->
+                                <!-- Enhanced interactive data points with glow effect -->
                                 {% for i in range(7) %}
-                                <!-- Completed -->
                                 <g class="trend-point" data-day="{{ analytics_data[i].date }}" data-type="Completed" data-count="{{ analytics_data[i].completed }}">
-                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].completed * 100 / max_value)) * 0.9)|round(2) }}" r="6" fill="transparent" class="cursor-pointer"/>
-                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].completed * 100 / max_value)) * 0.9)|round(2) }}" r="1.8" fill="rgb(34, 197, 94)"/>
+                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].completed * 100 / max_value)) * 0.9)|round(2) }}" r="8" fill="rgba(34,197,94,0.2)" class="cursor-pointer hover:r-10 transition-all"/>
+                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].completed * 100 / max_value)) * 0.9)|round(2) }}" r="3" fill="white" stroke="rgb(34,197,94)" stroke-width="2"/>
                                 </g>
-                                <!-- Coming -->
                                 <g class="trend-point" data-day="{{ analytics_data[i].date }}" data-type="Coming" data-count="{{ analytics_data[i].coming }}">
-                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].coming * 100 / max_value)) * 0.9)|round(2) }}" r="6" fill="transparent" class="cursor-pointer"/>
-                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].coming * 100 / max_value)) * 0.9)|round(2) }}" r="1.8" fill="rgb(59, 130, 246)"/>
+                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].coming * 100 / max_value)) * 0.9)|round(2) }}" r="8" fill="rgba(59,130,246,0.2)" class="cursor-pointer hover:r-10 transition-all"/>
+                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].coming * 100 / max_value)) * 0.9)|round(2) }}" r="3" fill="white" stroke="rgb(59,130,246)" stroke-width="2"/>
                                 </g>
-                                <!-- Missed -->
                                 <g class="trend-point" data-day="{{ analytics_data[i].date }}" data-type="Missed" data-count="{{ analytics_data[i].missed }}">
-                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].missed * 100 / max_value)) * 0.9)|round(2) }}" r="6" fill="transparent" class="cursor-pointer"/>
-                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].missed * 100 / max_value)) * 0.9)|round(2) }}" r="1.8" fill="rgb(239, 68, 68)"/>
+                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].missed * 100 / max_value)) * 0.9)|round(2) }}" r="8" fill="rgba(239,68,68,0.2)" class="cursor-pointer hover:r-10 transition-all"/>
+                                    <circle cx="{{ (i * 100 / 6)|round(2) }}" cy="{{ 5 + ((100 - (analytics_data[i].missed * 100 / max_value)) * 0.9)|round(2) }}" r="3" fill="white" stroke="rgb(239,68,68)" stroke-width="2"/>
                                 </g>
                                 {% endfor %}
                             </svg>
                             
-                            <!-- Tooltip -->
-                            <div id="trendTooltip" class="hidden absolute bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-lg pointer-events-none z-50 whitespace-nowrap">
+                            <!-- Modern Glassmorphic Tooltip -->
+                            <div id="trendTooltip" class="hidden absolute bg-gradient-to-br from-gray-900 to-gray-800 text-white text-xs px-3 py-2 rounded-xl shadow-2xl pointer-events-none z-50 whitespace-nowrap border border-gray-700 backdrop-blur-lg">
                                 <div id="tooltipContent"></div>
                             </div>
                         </div>
                     </div>
+                    
+                    <style>
+                        @keyframes fadeInUp {
+                            from {
+                                opacity: 0;
+                                transform: translateY(10px);
+                            }
+                            to {
+                                opacity: 1;
+                                transform: translateY(0);
+                            }
+                        }
+                        @keyframes drawLine {
+                            from {
+                                stroke-dasharray: 1000;
+                                stroke-dashoffset: 1000;
+                            }
+                            to {
+                                stroke-dasharray: 1000;
+                                stroke-dashoffset: 0;
+                            }
+                        }
+                        .trend-point:hover circle:first-child {
+                            r: 12;
+                            transition: all 0.2s ease;
+                        }
+                        .trend-point:hover circle:last-child {
+                            r: 4;
+                            transition: all 0.2s ease;
+                        }
+                    </style>
                     
                     <!-- Day labels -->
                     <div class="flex gap-2">
