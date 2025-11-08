@@ -37,7 +37,7 @@
         }
     </script>
 </head>
-<body class="bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 min-h-screen">
+<body class="bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 min-h-screen pt-24">
     {% block content %}{% endblock %}
     
     <!-- Reminder Pop-up Modal -->
@@ -153,12 +153,6 @@
         const now = new Date();
         const currentMinute = now.getHours() * 60 + now.getMinutes();
         const currentTime = now.getTime();
-        
-        // Only check once per minute
-        if (currentMinute === lastCheckedMinute) {
-            return;
-        }
-        lastCheckedMinute = currentMinute;
         
         // Clean up expired snoozes
         for (const [reminderId, snoozeTime] of snoozedReminders.entries()) {

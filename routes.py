@@ -195,10 +195,10 @@ def dashboard():
         
         try:
             routine_time = datetime.strptime(routine.time, '%H:%M').time()
-            # Coming: time is now or in the future
-            if routine_time >= current_time:
+            # Coming: time is in the future
+            if routine_time > current_time:
                 coming_reminders += 1
-            # Missed: time is in the past and not completed
+            # Missed: time is now or in the past and not completed
             else:
                 missed_reminders_today += 1
         except:
@@ -248,7 +248,7 @@ def get_dashboard_stats():
             continue
         try:
             routine_time = datetime.strptime(routine.time, '%H:%M').time()
-            if routine_time >= current_time:
+            if routine_time > current_time:
                 coming_reminders += 1
             else:
                 missed_reminders_today += 1
@@ -470,9 +470,9 @@ def planner():
         if routine.id not in completed_ids and routine.reminder_enabled and routine.time:
             try:
                 routine_time = datetime.strptime(routine.time, '%H:%M').time()
-                if routine_time < current_time:
+                if routine_time <= current_time:
                     missed_today_count += 1
-                elif routine_time >= current_time:
+                else:
                     coming_reminders_count += 1
             except:
                 pass
@@ -485,7 +485,7 @@ def planner():
             routine_time = datetime.strptime(routine.time, '%H:%M').time()
             if routine.id in completed_ids:
                 return (3, routine.time)  # Completed - put at end
-            elif routine_time >= current_time:
+            elif routine_time > current_time:
                 return (0, routine.time)  # Coming - put at start, sorted by time
             else:
                 return (1, routine.time)  # Missed - put in middle
@@ -575,11 +575,13 @@ def check_reminders():
     due_reminders = []
     for routine in routines:
         if routine.time:
-            # Check if routine time matches current time (within 1 minute)
+            # Check if routine time matches current time exactly or just passed
             routine_hour, routine_minute = map(int, routine.time.split(':'))
-            time_diff = abs((routine_hour * 60 + routine_minute) - (now.hour * 60 + now.minute))
+            current_minutes = now.hour * 60 + now.minute
+            routine_minutes = routine_hour * 60 + routine_minute
             
-            if time_diff <= 1:  # Within 1 minute
+            # Show reminder at exact time or within 2 minutes after
+            if routine_minutes <= current_minutes <= routine_minutes + 2:
                 # Check if not completed today
                 completed = RoutineCompletion.query.filter_by(
                     routine_id=routine.id,
