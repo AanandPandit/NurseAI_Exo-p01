@@ -1,4 +1,4 @@
-from flask import session, render_template, request, jsonify, redirect, url_for
+from flask import session, render_template, request, jsonify, redirect, url_for, make_response
 from flask_login import current_user
 from app import app, db
 from replit_auth import require_login, make_replit_blueprint
@@ -382,7 +382,30 @@ def planner():
         RoutineCompletion.date == today
     ).all()]
     
-    return render_template('planner.html', user=current_user, nurse=nurse, routines=routines, completed_ids=completed_ids)
+    # Calculate stats for planner page
+    total_completed_count = db.session.query(func.count(RoutineCompletion.id)).filter(
+        RoutineCompletion.user_id == current_user.id
+    ).scalar() or 0
+    
+    current_time = datetime.now().time()
+    missed_today_count = 0
+    
+    for routine in routines:
+        if routine.id not in completed_ids and routine.reminder_enabled and routine.time:
+            try:
+                routine_time = datetime.strptime(routine.time, '%H:%M').time()
+                if routine_time < current_time:
+                    missed_today_count += 1
+            except:
+                pass
+    
+    return render_template('planner.html', 
+                         user=current_user, 
+                         nurse=nurse, 
+                         routines=routines, 
+                         completed_ids=completed_ids,
+                         total_completed_count=total_completed_count,
+                         missed_today_count=missed_today_count)
 
 @app.route('/api/add-routine', methods=['POST'])
 @require_login
@@ -571,6 +594,51 @@ def add_medical_record():
     db.session.commit()
     
     return jsonify({'success': True})
+
+@app.route('/api/download-medical-history')
+@require_login
+def download_medical_history():
+    records = MedicalHistory.query.filter_by(user_id=current_user.id).order_by(MedicalHistory.created_at.desc()).all()
+    
+    data = {
+        'user': {
+            'name': current_user.name,
+            'email': current_user.email,
+            'export_date': datetime.now().isoformat()
+        },
+        'medical_history': []
+    }
+    
+    for record in records:
+        data['medical_history'].append({
+            'title': record.title,
+            'description': record.description,
+            'reflection': record.reflection,
+            'created_at': record.created_at.isoformat() if record.created_at else None,
+            'has_file': record.file_path is not None
+        })
+    
+    response = make_response(json.dumps(data, indent=2))
+    response.headers['Content-Type'] = 'application/json'
+    response.headers['Content-Disposition'] = f'attachment; filename=medical_history_{current_user.id}_{datetime.now().strftime("%Y%m%d")}.json'
+    
+    return response
+
+@app.route('/api/view-medical-record/<int:record_id>')
+@require_login
+def view_medical_record(record_id):
+    record = MedicalHistory.query.filter_by(id=record_id, user_id=current_user.id).first()
+    if not record:
+        return jsonify({'error': 'Record not found'}), 404
+    
+    return jsonify({
+        'title': record.title,
+        'description': record.description,
+        'reflection': record.reflection,
+        'created_at': record.created_at.isoformat() if record.created_at else None,
+        'has_file': record.file_path is not None,
+        'file_path': record.file_path
+    })
 
 @app.route('/reflection')
 @require_login
