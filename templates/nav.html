@@ -1,4 +1,4 @@
-<nav class="bg-white/80 backdrop-blur rounded-2xl shadow-lg p-4" style="position: relative; z-index: 1000;">
+<nav class="bg-white/80 backdrop-blur rounded-2xl shadow-lg p-4 z-navbar" style="position: relative;">
     <div class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             {% if nurse and nurse.nurse_avatar %}
@@ -50,6 +50,13 @@
             <button class="nav-help-btn" onclick="openHelp()" title="Help Center">
                 <span class="material-symbols-outlined">help</span>
             </button>
+            
+            <div class="nav-reminder-bell" title="Upcoming Reminders">
+                <button class="nav-bell-btn" onclick="window.location.href='{{ url_for('planner') }}'">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span id="reminderBadge" class="reminder-badge hidden">0</span>
+                </button>
+            </div>
             
             <div class="nav-profile-container">
                 <button class="nav-profile-btn" onclick="toggleProfileMenu(event)" title="Profile Menu">
@@ -115,7 +122,7 @@
 /* Navigation Styles */
 .nav-profile-container {
     position: relative;
-    z-index: 99999 !important;
+    z-index: var(--z-navbar-dropdown) !important;
 }
 
 .nav-link {
@@ -206,9 +213,71 @@
     transform: scale(1.1);
 }
 
+.nav-reminder-bell {
+    position: relative;
+}
+
+.nav-bell-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #9333ea;
+    background: var(--card-bg);
+    color: #9333ea;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.nav-bell-btn:hover {
+    background: linear-gradient(135deg, #9333ea, #ec4899);
+    color: white;
+    transform: scale(1.1);
+}
+
+.nav-bell-btn .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.reminder-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5);
+    animation: pulse-badge 2s ease-in-out infinite;
+}
+
+.reminder-badge.hidden {
+    display: none;
+}
+
+@keyframes pulse-badge {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.5);
+    }
+    50% {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.8);
+    }
+}
+
 .nav-profile-container {
     position: relative;
-    z-index: 99999 !important;
+    z-index: var(--z-navbar-dropdown) !important;
 }
 
 .nav-profile-btn {
@@ -245,7 +314,7 @@
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
     border: 1px solid var(--border-color);
-    z-index: 999999 !important;
+    z-index: var(--z-navbar-dropdown) !important;
     animation: dropdownSlide 0.2s ease;
 }
 

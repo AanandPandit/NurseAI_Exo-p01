@@ -17,6 +17,7 @@
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/z-index.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tour.css') }}">
@@ -40,7 +41,7 @@
     {% block content %}{% endblock %}
     
     <!-- Reminder Pop-up Modal -->
-    <div id="reminderModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[99999] flex items-center justify-center hidden">
+    <div id="reminderModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-modal-backdrop flex items-center justify-center hidden">
         <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 animate-reminderPulse">
             <div class="bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white p-6 rounded-t-2xl relative overflow-hidden">
                 <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
@@ -137,6 +138,16 @@
         });
     }
     
+    // Request notification permission on first user interaction
+    function requestNotificationPermission() {
+        if (window.notificationSystem && !window.notificationSystem.permissionGranted) {
+            window.notificationSystem.requestPermission();
+        }
+    }
+    
+    // Add listener to request permission on first click
+    document.addEventListener('click', requestNotificationPermission, { once: true });
+    
     // Check for reminders
     async function checkForReminders() {
         const now = new Date();
@@ -170,8 +181,37 @@
                     });
                     
                     if (reminder) {
+                        // Show in-app modal
                         showReminderModal(reminder);
                         playReminderSound();
+                        
+                        // Try to show browser notification if page is not visible
+                        if (document.hidden && window.notificationSystem) {
+                            try {
+                                const categoryEmojis = {
+                                    'medication': '💊',
+                                    'exercise': '🏃',
+                                    'nutrition': '🥗',
+                                    'hydration': '💧',
+                                    'sleep': '😴',
+                                    'meditation': '🧘',
+                                    'appointment': '📅',
+                                    'other': '✨'
+                                };
+                                const emoji = categoryEmojis[reminder.category] || '✨';
+                                
+                                window.notificationSystem.showNotification(
+                                    `${emoji} Routine Reminder`,
+                                    {
+                                        body: `Time for: ${reminder.title}\n${reminder.description || ''}`,
+                                        tag: `reminder-${reminder.id}`,
+                                        requireInteraction: true
+                                    }
+                                );
+                            } catch (err) {
+                                console.log('Browser notification failed, using in-app modal instead');
+                            }
+                        }
                     }
                 }
             }
@@ -228,7 +268,7 @@
         
         // Show snooze confirmation
         const notification = document.createElement('div');
-        notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-3 rounded-lg shadow-xl z-[99999] flex items-center gap-2';
+        notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-3 rounded-lg shadow-xl z-notification flex items-center gap-2';
         notification.innerHTML = `
             <span class="material-symbols-outlined">schedule</span>
             <span class="font-semibold">Reminder snoozed for 15 minutes</span>
@@ -265,7 +305,7 @@
                 
                 // Show success notification
                 const notification = document.createElement('div');
-                notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-4 rounded-lg shadow-xl z-[99999] flex items-center gap-3';
+                notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-4 rounded-lg shadow-xl z-notification flex items-center gap-3';
                 notification.innerHTML = `
                     <span class="material-symbols-outlined text-2xl">check_circle</span>
                     <span class="font-bold">Great job! Routine completed! 🎉</span>
@@ -283,13 +323,42 @@
         }
     }
     
+    // Update reminder badge count
+    async function updateReminderBadge() {
+        const badge = document.getElementById('reminderBadge');
+        if (!badge) return;
+        
+        try {
+            const response = await fetch('/api/check-reminders');
+            if (response.ok) {
+                const data = await response.json();
+                const count = data.reminders ? data.reminders.length : 0;
+                
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        } catch (error) {
+            console.error('Error updating reminder badge:', error);
+        }
+    }
+    
     // Start checking for reminders when page loads
     if (typeof checkForReminders === 'function') {
         // Check immediately
         setTimeout(checkForReminders, 2000);
         
+        // Update badge immediately
+        setTimeout(updateReminderBadge, 2000);
+        
         // Then check every 30 seconds
-        reminderCheckInterval = setInterval(checkForReminders, 30000);
+        reminderCheckInterval = setInterval(() => {
+            checkForReminders();
+            updateReminderBadge();
+        }, 30000);
     }
     </script>
     
