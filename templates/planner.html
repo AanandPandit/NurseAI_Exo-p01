@@ -55,7 +55,8 @@
                                 <div class="mt-2 flex gap-2 flex-wrap">
                                     <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs">{{ routine.category }}</span>
                                     {% if routine.time %}<span class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs flex items-center gap-1 inline-flex"><span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>{{ routine.time }}</span>{% endif %}
-                                    {% if routine.duration %}<span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs">{{ routine.duration }}</span>{% endif %}
+                                    {% if routine.duration %}<span class="px-2 py-1 bg-amber-100 text-amber-700 rounded text-xs flex items-center gap-1 inline-flex"><span class="material-symbols-outlined" style="font-size: 14px;">hourglass_empty</span>{{ routine.duration }}</span>{% endif %}
+                                    {% if routine.created_at %}<span class="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs flex items-center gap-1 inline-flex"><span class="material-symbols-outlined" style="font-size: 14px;">calendar_add_on</span>Created {{ routine.created_at.strftime('%b %d, %Y') }}</span>{% endif %}
                                 </div>
                             </div>
                             <div class="flex gap-2 flex-shrink-0">

@@ -13,6 +13,61 @@ import json
 
 app.register_blueprint(make_replit_blueprint(), url_prefix="/auth")
 
+def is_routine_within_duration(routine):
+    """
+    Check if a routine is still active based on its duration and created_at date.
+    Returns True if the routine is still valid (within duration or ongoing), False otherwise.
+    Supported formats: "7 days", "2 weeks", "1 month", "6 months", "1 year", "ongoing"
+    """
+    if not routine.duration or routine.duration.lower().strip() == 'ongoing':
+        return True
+    
+    if not routine.created_at:
+        return True
+    
+    try:
+        duration_str = routine.duration.lower().strip()
+        current_date = datetime.now().date()
+        created_date = routine.created_at.date() if isinstance(routine.created_at, datetime) else routine.created_at
+        
+        # Extract the number from the duration string
+        parts = duration_str.split()
+        if len(parts) < 2:
+            print(f"Invalid duration format for routine {routine.id}: {routine.duration}")
+            return True
+        
+        try:
+            count = int(parts[0])
+        except ValueError:
+            print(f"Cannot parse duration count for routine {routine.id}: {routine.duration}")
+            return True
+        
+        unit = parts[1]
+        
+        # Calculate end date based on unit
+        if 'day' in unit:
+            end_date = created_date + timedelta(days=count)
+        elif 'week' in unit:
+            end_date = created_date + timedelta(weeks=count)
+        elif 'month' in unit:
+            # Approximate months as 30 days
+            end_date = created_date + timedelta(days=count * 30)
+        elif 'year' in unit:
+            # Approximate years as 365 days
+            end_date = created_date + timedelta(days=count * 365)
+        else:
+            print(f"Unknown duration unit for routine {routine.id}: {unit}")
+            return True
+        
+        is_active = current_date <= end_date
+        if not is_active:
+            print(f"Routine {routine.id} has expired: created {created_date}, duration {routine.duration}, end date {end_date}")
+        return is_active
+        
+    except Exception as e:
+        print(f"Error checking routine duration for routine {routine.id}: {e}")
+        return True
+
 @app.before_request
 def make_session_permanent():
     session.permanent = True
@@ -208,6 +263,9 @@ def dashboard():
         # Skip if reminders explicitly disabled
         if routine.reminder_enabled is False:
             continue
+        # Check if routine is still within its duration period
+        if not is_routine_within_duration(routine):
+            continue
         
         try:
             routine_time = datetime.strptime(routine.time, '%H:%M').time()
@@ -295,6 +353,9 @@ def get_dashboard_stats():
             continue
         # Skip if reminders explicitly disabled
         if routine.reminder_enabled is False:
+            continue
+        # Check if routine is still within its duration period
+        if not is_routine_within_duration(routine):
             continue
         
         try:
@@ -545,6 +606,9 @@ def planner():
         if not routine.time or routine.time.strip() == '':
             continue
         if routine.reminder_enabled is False:  # Explicitly check for False
+            continue
+        # Check if routine is still within its duration period
+        if not is_routine_within_duration(routine):
             continue
         
         try:
