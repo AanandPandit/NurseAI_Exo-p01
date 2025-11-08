@@ -608,13 +608,42 @@ def complete_routine(routine_id):
             nurse.energy_level = min(95, nurse.energy_level + 2)
             if nurse.energy_level > 80:
                 nurse.current_mood = 'happy'
-                nurse.heartbeat_speed = 'fast'
+                nurse.heartbeat_speed = 'normal'
         
         db.session.commit()
         
         return jsonify({'success': True, 'celebrate': True})
     
     return jsonify({'success': True, 'celebrate': False})
+
+@app.route('/api/update-routine/<int:routine_id>', methods=['POST'])
+@require_login
+def update_routine(routine_id):
+    routine = Routine.query.filter_by(id=routine_id, user_id=current_user.id).first()
+    if not routine:
+        return jsonify({'error': 'Routine not found'}), 404
+    
+    data = request.json
+    routine.title = data.get('title', routine.title)
+    routine.description = data.get('description', routine.description)
+    routine.category = data.get('category', routine.category)
+    routine.time = data.get('time', routine.time)
+    routine.duration = data.get('duration', routine.duration)
+    routine.reminder_enabled = data.get('reminder_enabled', routine.reminder_enabled)
+    
+    db.session.commit()
+    return jsonify({'success': True})
+
+@app.route('/api/delete-routine/<int:routine_id>', methods=['DELETE'])
+@require_login
+def delete_routine(routine_id):
+    routine = Routine.query.filter_by(id=routine_id, user_id=current_user.id).first()
+    if not routine:
+        return jsonify({'error': 'Routine not found'}), 404
+    
+    routine.is_active = False
+    db.session.commit()
+    return jsonify({'success': True})
 
 @app.route('/api/check-reminders', methods=['GET'])
 @require_login
