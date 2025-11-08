@@ -191,19 +191,22 @@ def dashboard():
     
     completed_dates = [d[0] for d in completed_count]
     
-    # Calculate streak: count consecutive days with completions, starting from today
+    # Calculate streak: count consecutive days with completions
     streak = 0
-    for i in range(7):
+    start_from = 0
+    
+    # If today has no completions yet, start counting from yesterday
+    # This way the streak persists throughout the day until you complete something
+    if today not in completed_dates:
+        start_from = 1
+    
+    # Count consecutive days backwards
+    for i in range(start_from, 7):
         check_date = today - timedelta(days=i)
         if check_date in completed_dates:
             streak += 1
         else:
-            # Only break if this is not the first day (allow today to be incomplete)
-            if i > 0:
-                break
-            # If today has no completions, check if yesterday has completions to start counting
-            elif (today - timedelta(days=1)) not in completed_dates:
-                break
+            break
     
     missed_count = 7 - len(completed_dates)
     
@@ -404,19 +407,22 @@ def get_dashboard_stats():
     
     completed_dates = [d[0] for d in completed_count]
     
-    # Calculate streak: count consecutive days with completions, starting from today
+    # Calculate streak: count consecutive days with completions
     streak = 0
-    for i in range(7):
+    start_from = 0
+    
+    # If today has no completions yet, start counting from yesterday
+    # This way the streak persists throughout the day until you complete something
+    if today not in completed_dates:
+        start_from = 1
+    
+    # Count consecutive days backwards
+    for i in range(start_from, 7):
         check_date = today - timedelta(days=i)
         if check_date in completed_dates:
             streak += 1
         else:
-            # Only break if this is not the first day (allow today to be incomplete)
-            if i > 0:
-                break
-            # If today has no completions, check if yesterday has completions to start counting
-            elif (today - timedelta(days=1)) not in completed_dates:
-                break
+            break
     
     total_routines = len(routines)
     completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
@@ -715,10 +721,12 @@ def complete_routine(routine_id):
     ).first()
     
     if not existing:
+        current_datetime = datetime.now()
         completion = RoutineCompletion(
             routine_id=routine_id,
             user_id=current_user.id,
-            date=today
+            date=today,
+            completed_at=current_datetime
         )
         db.session.add(completion)
         
