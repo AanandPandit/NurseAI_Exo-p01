@@ -118,12 +118,41 @@ def dashboard():
         return redirect(url_for('onboarding'))
     
     today = date.today()
+    now = datetime.now()
+    current_time_str = now.strftime('%H:%M')
+    
     routines = Routine.query.filter_by(user_id=current_user.id, is_active=True).all()
     
     completed_today = db.session.query(RoutineCompletion).filter(
         RoutineCompletion.user_id == current_user.id,
         RoutineCompletion.date == today
     ).count()
+    
+    # Get completed routine IDs for today
+    completed_routine_ids = [c.routine_id for c in db.session.query(RoutineCompletion.routine_id).filter(
+        RoutineCompletion.user_id == current_user.id,
+        RoutineCompletion.date == today
+    ).all()]
+    
+    # Calculate reminders statistics
+    upcoming_reminders = 0
+    missed_reminders = 0
+    
+    for routine in routines:
+        if routine.reminder_enabled and routine.reminder_time:
+            reminder_time_str = routine.reminder_time.strftime('%H:%M') if hasattr(routine.reminder_time, 'strftime') else routine.reminder_time
+            
+            # Check if routine is completed today
+            is_completed = routine.id in completed_routine_ids
+            
+            # If not completed
+            if not is_completed:
+                # Check if reminder time has passed (missed)
+                if reminder_time_str < current_time_str:
+                    missed_reminders += 1
+                else:
+                    # Upcoming reminder
+                    upcoming_reminders += 1
     
     total_routines = len(routines)
     completion_rate = (completed_today / total_routines * 100) if total_routines > 0 else 0
@@ -189,7 +218,9 @@ def dashboard():
                          emotion_info=emotion_info,
                          tour_completed=current_user.tour_completed,
                          analytics_data=analytics_data,
-                         nurse_mode_scale=nurse_mode_scale)
+                         nurse_mode_scale=nurse_mode_scale,
+                         upcoming_reminders=upcoming_reminders,
+                         missed_reminders=missed_reminders)
 
 @app.route('/api/update-mood', methods=['POST'])
 @require_login
