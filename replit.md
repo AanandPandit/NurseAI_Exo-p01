@@ -162,10 +162,42 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
   - Single OAuth flow at a time
   - Seamless authentication experience
 
+### 20. UI/UX Enhancements & Text Formatting (Nov 8, 2025 - Part 9)
+- ✅ **Live Date & Time Display**
+  - Real-time date/time in navbar updating every minute
+  - Format: "Day, Mon DD, HH:MM" (e.g., "Fri, Nov 08, 2:30 PM")
+  - Uses toLocaleString() for proper time display
+  - Auto-updates without page reload
+  
+- ✅ **AI Text Formatting**
+  - Markdown-like formatting for all AI-generated content
+  - Supports **bold**, *italic*, line breaks, and bullet points
+  - Client-side HTML conversion for safety
+  - Applied to: personalized tips, weekly reflections, AI insights
+  
+- ✅ **Landing Page Professional Icons**
+  - Replaced heart emoji with avatar-9 nurse image
+  - Google Material Icons for feature cards
+  - Icons: psychology (AI health companion), trending_up (health tracking), handshake (co-care partnership)
+  - Consistent professional appearance
+  
+- ✅ **Smart Reminder Sorting**
+  - Coming reminders displayed first (sorted by time)
+  - Then missed reminders (past times not completed)
+  - Then completed reminders
+  - Only enabled reminders counted in stats
+  
+- ✅ **Coming Reminders Stat Card**
+  - New stat card showing count of upcoming reminders
+  - Only counts reminder_enabled=true routines
+  - 3-column grid layout (Coming Up, Total Completed, Missed Today)
+  - Real-time calculation based on current time
+
 ### Technical Implementation Summary
-- **Backend Logic**: Real-time calculations for coming/missed reminders based on current time vs scheduled times
+- **Backend Logic**: Real-time calculations for coming/missed reminders based on current time vs scheduled times, respecting reminder_enabled flag
 - **Database Queries**: Optimized queries to fetch completion data and calculate statistics
-- **Frontend Updates**: Enhanced UI with new stat displays, modals, and download functionality
+- **Frontend Updates**: Enhanced UI with new stat displays, modals, download functionality, live datetime, and AI text formatting
 - **API Integration**: New endpoints for medical history export and individual record viewing
 - **Performance**: Faster reminder checking (10s) with optimized polling strategy
-- **User Experience**: Comprehensive analytics, easy data export, and instant reminder alerts
+- **User Experience**: Comprehensive analytics, easy data export, instant reminder alerts, formatted AI responses, and professional iconography
+- **Text Rendering**: Client-side markdown-to-HTML conversion for AI-generated content with XSS protection
