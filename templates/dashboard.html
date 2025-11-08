@@ -19,49 +19,68 @@
                 </div>
                 
                 <!-- How Are You Feeling Today? -->
-                <div class="bg-gradient-to-br from-purple-50 to-pink-50 backdrop-blur rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-purple-200">
-                    <h3 class="text-base sm:text-lg font-bold text-purple-700 mb-3 sm:mb-4 text-center">How are you feeling today?</h3>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
-                        <button onclick="selectEmotion('happy')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-yellow-500 text-3xl">sentiment_very_satisfied</span>
-                            <span class="text-xs sm:text-sm font-medium">Happy</span>
-                        </button>
-                        <button onclick="selectEmotion('sad')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-blue-500 text-3xl">sentiment_sad</span>
-                            <span class="text-xs sm:text-sm font-medium">Sad</span>
-                        </button>
-                        <button onclick="selectEmotion('anxious')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-orange-500 text-3xl">sentiment_stressed</span>
-                            <span class="text-xs sm:text-sm font-medium">Anxious</span>
-                        </button>
-                        <button onclick="selectEmotion('calm')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-green-500 text-3xl">self_improvement</span>
-                            <span class="text-xs sm:text-sm font-medium">Calm</span>
-                        </button>
-                        <button onclick="selectEmotion('energetic')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-red-500 text-3xl">bolt</span>
-                            <span class="text-xs sm:text-sm font-medium">Energetic</span>
-                        </button>
-                        <button onclick="selectEmotion('tired')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-gray-500 text-3xl">bedtime</span>
-                            <span class="text-xs sm:text-sm font-medium">Tired</span>
-                        </button>
-                        <button onclick="selectEmotion('frustrated')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-red-600 text-3xl">sentiment_frustrated</span>
-                            <span class="text-xs sm:text-sm font-medium">Frustrated</span>
-                        </button>
-                        <button onclick="selectEmotion('excited')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-pink-500 text-3xl">celebration</span>
-                            <span class="text-xs sm:text-sm font-medium">Excited</span>
-                        </button>
-                        <button onclick="selectEmotion('worried')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-purple-500 text-3xl">sentiment_worried</span>
-                            <span class="text-xs sm:text-sm font-medium">Worried</span>
-                        </button>
-                        <button onclick="selectEmotion('content')" class="emotion-btn">
-                            <span class="material-symbols-outlined text-teal-500 text-3xl">sentiment_calm</span>
-                            <span class="text-xs sm:text-sm font-medium">Content</span>
-                        </button>
+                <div id="feelingCard" class="bg-gradient-to-br from-purple-50 to-pink-50 backdrop-blur rounded-2xl p-4 sm:p-5 shadow-lg border-2 border-purple-200">
+                    <!-- Collapsed View (shown after selection) -->
+                    <div id="feelingCollapsed" class="hidden">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span id="selectedEmotionIcon" class="material-symbols-outlined text-4xl"></span>
+                                <div>
+                                    <div class="text-xs text-purple-600 font-medium">You're feeling</div>
+                                    <div id="selectedEmotionText" class="text-lg font-bold text-purple-700 capitalize"></div>
+                                </div>
+                            </div>
+                            <button onclick="toggleFeelingSelector()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all text-sm font-medium">
+                                Change
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Expanded View (emotion selector) -->
+                    <div id="feelingExpanded">
+                        <h3 class="text-base sm:text-lg font-bold text-purple-700 mb-3 sm:mb-4 text-center">How are you feeling today?</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+                            <button onclick="selectEmotion('happy')" class="emotion-btn" data-emotion="happy">
+                                <span class="material-symbols-outlined text-yellow-500 text-3xl">sentiment_very_satisfied</span>
+                                <span class="text-xs sm:text-sm font-medium">Happy</span>
+                            </button>
+                            <button onclick="selectEmotion('sad')" class="emotion-btn" data-emotion="sad">
+                                <span class="material-symbols-outlined text-blue-500 text-3xl">sentiment_sad</span>
+                                <span class="text-xs sm:text-sm font-medium">Sad</span>
+                            </button>
+                            <button onclick="selectEmotion('anxious')" class="emotion-btn" data-emotion="anxious">
+                                <span class="material-symbols-outlined text-orange-500 text-3xl">sentiment_stressed</span>
+                                <span class="text-xs sm:text-sm font-medium">Anxious</span>
+                            </button>
+                            <button onclick="selectEmotion('calm')" class="emotion-btn" data-emotion="calm">
+                                <span class="material-symbols-outlined text-green-500 text-3xl">self_improvement</span>
+                                <span class="text-xs sm:text-sm font-medium">Calm</span>
+                            </button>
+                            <button onclick="selectEmotion('energetic')" class="emotion-btn" data-emotion="energetic">
+                                <span class="material-symbols-outlined text-red-500 text-3xl">bolt</span>
+                                <span class="text-xs sm:text-sm font-medium">Energetic</span>
+                            </button>
+                            <button onclick="selectEmotion('tired')" class="emotion-btn" data-emotion="tired">
+                                <span class="material-symbols-outlined text-gray-500 text-3xl">bedtime</span>
+                                <span class="text-xs sm:text-sm font-medium">Tired</span>
+                            </button>
+                            <button onclick="selectEmotion('frustrated')" class="emotion-btn" data-emotion="frustrated">
+                                <span class="material-symbols-outlined text-red-600 text-3xl">sentiment_frustrated</span>
+                                <span class="text-xs sm:text-sm font-medium">Frustrated</span>
+                            </button>
+                            <button onclick="selectEmotion('excited')" class="emotion-btn" data-emotion="excited">
+                                <span class="material-symbols-outlined text-pink-500 text-3xl">celebration</span>
+                                <span class="text-xs sm:text-sm font-medium">Excited</span>
+                            </button>
+                            <button onclick="selectEmotion('worried')" class="emotion-btn" data-emotion="worried">
+                                <span class="material-symbols-outlined text-purple-500 text-3xl">sentiment_worried</span>
+                                <span class="text-xs sm:text-sm font-medium">Worried</span>
+                            </button>
+                            <button onclick="selectEmotion('content')" class="emotion-btn" data-emotion="content">
+                                <span class="material-symbols-outlined text-teal-500 text-3xl">sentiment_calm</span>
+                                <span class="text-xs sm:text-sm font-medium">Content</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 
@@ -257,6 +276,66 @@
 </style>
 
 <script>
+// Emotion to icon mapping
+const emotionIcons = {
+    'happy': 'sentiment_very_satisfied',
+    'sad': 'sentiment_sad',
+    'anxious': 'sentiment_stressed',
+    'calm': 'self_improvement',
+    'energetic': 'bolt',
+    'tired': 'bedtime',
+    'frustrated': 'sentiment_frustrated',
+    'excited': 'celebration',
+    'worried': 'sentiment_worried',
+    'content': 'sentiment_calm'
+};
+
+const emotionColors = {
+    'happy': 'text-yellow-500',
+    'sad': 'text-blue-500',
+    'anxious': 'text-orange-500',
+    'calm': 'text-green-500',
+    'energetic': 'text-red-500',
+    'tired': 'text-gray-500',
+    'frustrated': 'text-red-600',
+    'excited': 'text-pink-500',
+    'worried': 'text-purple-500',
+    'content': 'text-teal-500'
+};
+
+function toggleFeelingSelector() {
+    const expanded = document.getElementById('feelingExpanded');
+    const collapsed = document.getElementById('feelingCollapsed');
+    
+    if (expanded.classList.contains('hidden')) {
+        // Show expanded, hide collapsed
+        expanded.classList.remove('hidden');
+        collapsed.classList.add('hidden');
+    } else {
+        // Show collapsed, hide expanded
+        expanded.classList.add('hidden');
+        collapsed.classList.remove('hidden');
+    }
+}
+
+function updateCollapsedView(emotion) {
+    const iconElement = document.getElementById('selectedEmotionIcon');
+    const textElement = document.getElementById('selectedEmotionText');
+    
+    if (iconElement && textElement) {
+        // Remove all color classes
+        iconElement.className = 'material-symbols-outlined text-4xl';
+        // Add the appropriate color class
+        iconElement.classList.add(emotionColors[emotion] || 'text-purple-600');
+        iconElement.textContent = emotionIcons[emotion] || 'sentiment_satisfied';
+        textElement.textContent = emotion;
+        
+        // Collapse the selector
+        document.getElementById('feelingExpanded').classList.add('hidden');
+        document.getElementById('feelingCollapsed').classList.remove('hidden');
+    }
+}
+
 async function selectEmotion(emotion) {
     // Visual feedback
     document.querySelectorAll('.emotion-btn').forEach(btn => btn.classList.remove('selected'));
@@ -279,12 +358,14 @@ async function selectEmotion(emotion) {
                 loadingNotif.remove();
             }
             
+            // Update collapsed view with selected emotion
+            updateCollapsedView(emotion);
+            
             // Show improvement tips modal
             if (data.improvement_tips && data.improvement_tips.length > 0) {
                 showImprovementTips(emotion, data.message, data.improvement_tips);
             } else {
                 showNotification(data.message, 'success');
-                setTimeout(() => location.reload(), 1500);
             }
         }
     } catch (error) {
@@ -337,9 +418,20 @@ function showImprovementTips(emotion, message, tips) {
 function closeImprovementModal(event) {
     if (!event || event.target.id === 'improvementTipsModal') {
         document.getElementById('improvementTipsModal').classList.add('hidden');
-        setTimeout(() => location.reload(), 300);
+        // Don't reload - keep the collapsed view visible
     }
 }
+
+// Initialize feeling selector state on page load
+document.addEventListener('DOMContentLoaded', function() {
+    {% if recent_mood %}
+    // User has already selected a feeling, show collapsed view
+    const recentEmotion = '{{ recent_mood.mood if recent_mood else "" }}';
+    if (recentEmotion && emotionIcons[recentEmotion]) {
+        updateCollapsedView(recentEmotion);
+    }
+    {% endif %}
+});
 
 function showNotification(message, type, autoRemove = true) {
     const notification = document.createElement('div');
