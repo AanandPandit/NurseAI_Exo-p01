@@ -8,8 +8,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
             <div class="lg:col-span-2 space-y-6">
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg">
-                    <div id="greeting" class="text-2xl font-bold mb-4 flex items-center gap-2">
-                        <span class="material-symbols-outlined text-purple-600">waving_hand</span>
+                    <div id="greeting" class="text-2xl font-bold mb-4 flex items-center gap-3">
+                        <img src="{{ url_for('static', filename='assets/nurse/animations/waving-hand.gif') }}" 
+                             alt="Hello!" 
+                             class="w-10 h-10 inline-block">
                         Hello {{ user.name or user.first_name }}!
                     </div>
                     
@@ -62,15 +64,14 @@
             
             <div class="space-y-6">
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg text-center">
-                    <div class="text-6xl mb-4 heartbeat-{% if nurse.heartbeat_speed == 'fast' %}fast{% elif nurse.heartbeat_speed == 'slow' %}slow{% else %}normal{% endif %}">
-                        <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">
-                        {% if nurse.nurse_avatar == 'heart' %}favorite
-                        {% elif nurse.nurse_avatar == 'star' %}star
-                        {% elif nurse.nurse_avatar == 'flower' %}local_florist
-                        {% elif nurse.nurse_avatar == 'sparkle' %}auto_awesome
-                        {% elif nurse.nurse_avatar == 'sun' %}wb_sunny
-                        {% else %}favorite{% endif %}
-                        </span>
+                    <div class="mb-4 heartbeat-{% if nurse.heartbeat_speed == 'fast' %}fast{% elif nurse.heartbeat_speed == 'slow' %}slow{% else %}normal{% endif %}">
+                        {% if nurse.nurse_avatar %}
+                        <img src="{{ url_for('static', filename='assets/nurse/avatars/' + nurse.nurse_avatar) }}" 
+                             alt="{{ nurse.nurse_name }}" 
+                             class="w-32 h-32 mx-auto rounded-full object-cover shadow-lg">
+                        {% else %}
+                        <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">favorite</span>
+                        {% endif %}
                     </div>
                     <h3 class="text-2xl font-bold mb-2">{{ nurse.nurse_name }}</h3>
                     
