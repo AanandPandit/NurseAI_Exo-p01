@@ -66,3 +66,6 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - **Routine Management CRUD:** Added view, edit, and delete functionality for routines with secure user ownership validation
 - **Modern Dashboard Chart:** Redesigned 7-day analytics with gradient-filled areas, glassmorphic design, animated pill legend with pulsing indicators, smooth line-drawing animations displaying clean trend lines, and hover tooltips showing daily counts for all three metrics (completed, coming, missed)
 - **JSON Serialization Fix:** Converted Routine objects to dictionaries in planner route to enable proper JSON serialization for JavaScript modals
+- **Chart Hover Tooltips:** Added interactive tooltips on the 7-day analytics chart that display all three metrics (completed, coming, missed) when hovering over any day
+- **Automatic Tour After Signup:** Implemented onboarding tour auto-trigger when users complete signup, with URL parameter cleanup for clean navigation
+- **Responsive Personalized Tips Modal:** Fixed modal to properly fit within viewport (90vh max-height) with scrollable content area, preventing overflow on long AI-generated tips
