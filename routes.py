@@ -396,6 +396,7 @@ def planner():
     
     current_time = datetime.now().time()
     missed_today_count = 0
+    coming_reminders_count = 0
     
     for routine in routines:
         if routine.id not in completed_ids and routine.reminder_enabled and routine.time:
@@ -403,16 +404,36 @@ def planner():
                 routine_time = datetime.strptime(routine.time, '%H:%M').time()
                 if routine_time < current_time:
                     missed_today_count += 1
+                elif routine_time >= current_time:
+                    coming_reminders_count += 1
             except:
                 pass
+    
+    # Sort routines: coming reminders first (by time), then past reminders
+    def sort_key(routine):
+        if not routine.time or not routine.reminder_enabled:
+            return (2, '')  # No time set or disabled - put at end
+        try:
+            routine_time = datetime.strptime(routine.time, '%H:%M').time()
+            if routine.id in completed_ids:
+                return (3, routine.time)  # Completed - put at end
+            elif routine_time >= current_time:
+                return (0, routine.time)  # Coming - put at start, sorted by time
+            else:
+                return (1, routine.time)  # Missed - put in middle
+        except:
+            return (2, '')
+    
+    routines_sorted = sorted(routines, key=sort_key)
     
     return render_template('planner.html', 
                          user=current_user, 
                          nurse=nurse, 
-                         routines=routines, 
+                         routines=routines_sorted, 
                          completed_ids=completed_ids,
                          total_completed_count=total_completed_count,
-                         missed_today_count=missed_today_count)
+                         missed_today_count=missed_today_count,
+                         coming_reminders_count=coming_reminders_count)
 
 @app.route('/api/add-routine', methods=['POST'])
 @require_login

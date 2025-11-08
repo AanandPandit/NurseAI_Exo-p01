@@ -399,14 +399,22 @@ function showImprovementTips(emotion, message, tips) {
     title.textContent = emotionTitles[emotion] || 'Ways to Improve';
     nurseMsg.textContent = message;
     
-    // Build tips list
+    // Build tips list with better formatting
     tipsList.innerHTML = '';
     tips.forEach((tip, index) => {
         const tipElement = document.createElement('div');
-        tipElement.className = 'flex gap-3 items-start p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border-2 border-purple-200 hover:shadow-md transition-all';
+        tipElement.className = 'flex gap-3 items-start p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border-2 border-purple-200 hover:shadow-md transition-all';
+        
+        // Format the tip text (support basic markdown-like formatting)
+        let formattedTip = tip
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')  // Bold
+            .replace(/\*(.+?)\*/g, '<em>$1</em>')  // Italic
+            .replace(/\n/g, '<br>')  // Line breaks
+            .replace(/- (.+?)(?:\n|$)/g, '• $1<br>');  // Bullet points
+        
         tipElement.innerHTML = `
             <span class="material-symbols-outlined text-purple-600 text-2xl flex-shrink-0">check_circle</span>
-            <p class="text-gray-700 text-sm">${tip}</p>
+            <div class="text-gray-700 text-sm leading-relaxed">${formattedTip}</div>
         `;
         tipsList.appendChild(tipElement);
     });

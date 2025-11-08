@@ -10,9 +10,12 @@
             {% else %}
             <span class="material-symbols-outlined text-3xl text-purple-600">favorite</span>
             {% endif %}
-            <span class="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-transparent bg-clip-text">
-                {{ nurse.nurse_name if nurse else 'NurseAI' }}
-            </span>
+            <div class="flex flex-col">
+                <span class="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 text-transparent bg-clip-text">
+                    {{ nurse.nurse_name if nurse else 'NurseAI' }}
+                </span>
+                <span id="navDateTime" class="text-xs text-gray-500 font-medium"></span>
+            </div>
         </div>
         
         <div class="flex items-center gap-3">
@@ -515,4 +518,25 @@ function updateLanguage(lang) {
         location.reload();
     });
 }
+
+// Update date and time in navbar
+function updateDateTime() {
+    const now = new Date();
+    const options = { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit', 
+        minute: '2-digit'
+    };
+    const dateTimeStr = now.toLocaleString('en-US', options);
+    const navDateTime = document.getElementById('navDateTime');
+    if (navDateTime) {
+        navDateTime.textContent = dateTimeStr;
+    }
+}
+
+// Update immediately and then every minute
+updateDateTime();
+setInterval(updateDateTime, 60000);
 </script>

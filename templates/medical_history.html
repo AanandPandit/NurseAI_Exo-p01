@@ -113,7 +113,14 @@ async function viewRecord(recordId) {
             document.getElementById('viewDescription').textContent = data.description;
             
             if (data.reflection) {
-                document.getElementById('viewReflection').textContent = data.reflection;
+                // Format reflection text with basic markdown-like formatting
+                let formattedReflection = data.reflection
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')  // Bold
+                    .replace(/\*(.+?)\*/g, '<em>$1</em>')  // Italic
+                    .replace(/\n/g, '<br>')  // Line breaks
+                    .replace(/- (.+?)(?:\n|$)/g, '• $1<br>');  // Bullet points
+                
+                document.getElementById('viewReflection').innerHTML = formattedReflection;
                 document.getElementById('viewReflectionSection').classList.remove('hidden');
             } else {
                 document.getElementById('viewReflectionSection').classList.add('hidden');

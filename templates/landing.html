@@ -4,7 +4,9 @@
 <div class="min-h-screen flex items-center justify-center p-4">
     <div class="max-w-4xl w-full text-center">
         <div class="heartbeat-container mb-8 inline-block">
-            <div class="text-8xl animate-bounce">💙</div>
+            <img src="{{ url_for('static', filename='assets/nurse/avatars/avatar-9.png') }}" 
+                 alt="NurseAI" 
+                 class="w-32 h-32 rounded-full object-cover mx-auto">
         </div>
         
         <h1 class="text-6xl font-bold mb-4 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-transparent bg-clip-text">
@@ -15,9 +17,10 @@
             Your AI Co-Care Health Companion That Feels Alive
         </p>
         
-        <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+        <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto flex items-center justify-center gap-2">
             Not just an app – a caring companion that learns, grows, and adapts with you. 
-            Form a bond, build routines together, and experience health care that truly feels alive. ✨
+            Form a bond, build routines together, and experience health care that truly feels alive.
+            <span class="material-symbols-outlined text-yellow-500">auto_awesome</span>
         </p>
         
         <div class="space-y-4">
@@ -33,19 +36,19 @@
         
         <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div class="p-6 bg-white/70 backdrop-blur rounded-2xl shadow-lg">
-                <div class="text-4xl mb-4">💚</div>
+                <span class="material-symbols-outlined text-6xl text-green-600 mb-4 inline-block">psychology</span>
                 <h3 class="text-xl font-bold mb-2">Emotionally Present</h3>
                 <p class="text-gray-600">Reacts to your care patterns, celebrates wins, shows concern when needed</p>
             </div>
             
             <div class="p-6 bg-white/70 backdrop-blur rounded-2xl shadow-lg">
-                <div class="text-4xl mb-4">🌱</div>
+                <span class="material-symbols-outlined text-6xl text-emerald-600 mb-4 inline-block">trending_up</span>
                 <h3 class="text-xl font-bold mb-2">Grows With You</h3>
                 <p class="text-gray-600">Learns your preferences, adapts tone, remembers what matters to you</p>
             </div>
             
             <div class="p-6 bg-white/70 backdrop-blur rounded-2xl shadow-lg">
-                <div class="text-4xl mb-4">🤝</div>
+                <span class="material-symbols-outlined text-6xl text-purple-600 mb-4 inline-block">handshake</span>
                 <h3 class="text-xl font-bold mb-2">True Partnership</h3>
                 <p class="text-gray-600">Co-create routines, reflect together, build a meaningful connection</p>
             </div>

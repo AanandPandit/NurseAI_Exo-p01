@@ -77,9 +77,12 @@
                     </div>
                     {% endif %}
                     {% if ref.ai_insight %}
-                    <div class="p-3 bg-purple-50 rounded">
-                        <strong>AI Insight:</strong>
-                        <p class="text-gray-700">{{ ref.ai_insight }}</p>
+                    <div class="p-4 bg-purple-50 rounded">
+                        <strong class="flex items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined text-purple-600">auto_awesome</span>
+                            AI Insight:
+                        </strong>
+                        <div class="text-gray-700 leading-relaxed formatted-insight" data-insight="{{ ref.ai_insight }}">{{ ref.ai_insight }}</div>
                     </div>
                     {% endif %}
                 </div>
@@ -98,8 +101,15 @@ async function generateInsight() {
     });
     const data = await response.json();
     
+    // Format insight text with markdown-like formatting
+    let formattedInsight = data.insight
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')  // Bold
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')  // Italic
+        .replace(/\n/g, '<br>')  // Line breaks
+        .replace(/- (.+?)(?:\n|$)/g, '• $1<br>');  // Bullet points
+    
     document.getElementById('insightBox').classList.remove('hidden');
-    document.getElementById('insightText').textContent = data.insight;
+    document.getElementById('insightText').innerHTML = formattedInsight;
     currentInsight = data.insight;
 }
 
@@ -133,5 +143,20 @@ async function saveReflection() {
         setTimeout(() => location.reload(), 2000);
     }
 }
+
+// Format past reflection insights
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.formatted-insight').forEach(elem => {
+        const text = elem.getAttribute('data-insight');
+        if (text) {
+            const formatted = text
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>')
+                .replace(/- (.+?)(?:\n|$)/g, '• $1<br>');
+            elem.innerHTML = formatted;
+        }
+    });
+});
 </script>
 {% endblock %}
