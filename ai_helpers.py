@@ -6,14 +6,11 @@ import re
 PERPLEXITY_API_KEY = os.environ.get("PERPLEXITY_API_KEY")
 
 def remove_citations(text):
-    """Remove citation markers like [1], [2], etc. from text for cleaner reading"""
-    # Remove citation markers like [1], [2], [3], etc.
+    """Remove citation markers like [1], [2], etc. from text for cleaner reading while preserving all formatting"""
+    # Simply remove citation markers like [1], [2], [3], etc.
+    # Don't touch any other whitespace to preserve formatting, indentation, and structure
     text = re.sub(r'\[\d+\]', '', text)
-    # Remove multiple spaces that might result from removing citations
-    text = re.sub(r'\s+', ' ', text)
-    # Clean up space before punctuation
-    text = re.sub(r'\s+([.,!?;:])', r'\1', text)
-    return text.strip()
+    return text
 
 def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak_data=None):
     """Generate a personalized greeting from the nurse"""
