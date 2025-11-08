@@ -64,5 +64,5 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - Default nurse emotion now "happy" instead of "calm" for more welcoming experience
 - **Navbar Enhancement:** Increased heartbeat GIF size (w-10 h-10) for better visibility
 - **Routine Management CRUD:** Added view, edit, and delete functionality for routines with secure user ownership validation
-- **Modern Dashboard Chart:** Redesigned 7-day analytics with gradient-filled areas, glassmorphic design, animated pill legend with pulsing indicators, and smooth line-drawing animations displaying clean trend lines only
+- **Modern Dashboard Chart:** Redesigned 7-day analytics with gradient-filled areas, glassmorphic design, animated pill legend with pulsing indicators, smooth line-drawing animations displaying clean trend lines, and hover tooltips showing daily counts for all three metrics (completed, coming, missed)
 - **JSON Serialization Fix:** Converted Routine objects to dictionaries in planner route to enable proper JSON serialization for JavaScript modals

@@ -232,7 +232,30 @@
                                     vector-effect="non-scaling-stroke"
                                     style="filter: drop-shadow(0 2px 4px rgba(239,68,68,0.3)); animation: drawLine 1.9s ease-out;"
                                 />
+                                
+                                <!-- Invisible hover areas for each day -->
+                                {% for i in range(7) %}
+                                <rect 
+                                    x="{{ ((i * 100 / 6) - 8)|round(2) }}" 
+                                    y="0" 
+                                    width="16" 
+                                    height="100" 
+                                    fill="transparent" 
+                                    class="cursor-pointer chart-hover-area"
+                                    data-day="{{ analytics_data[i].date }}"
+                                    data-completed="{{ analytics_data[i].completed }}"
+                                    data-coming="{{ analytics_data[i].coming }}"
+                                    data-missed="{{ analytics_data[i].missed }}"
+                                    onmousemove="showChartTooltip(event, this)"
+                                    onmouseleave="hideChartTooltip()"
+                                />
+                                {% endfor %}
                             </svg>
+                            
+                            <!-- Tooltip -->
+                            <div id="chartTooltip" class="hidden absolute bg-gradient-to-br from-gray-900 to-gray-800 text-white text-xs px-3 py-2 rounded-xl shadow-2xl pointer-events-none z-50 border border-gray-700 backdrop-blur-lg">
+                                <div id="chartTooltipContent"></div>
+                            </div>
                         </div>
                     </div>
                     
@@ -643,53 +666,56 @@ async function updateDashboardStats() {
 // Start auto-update interval (every 30 seconds)
 setInterval(updateDashboardStats, 30000);
 
-// Trend line tooltip functionality
-document.addEventListener('DOMContentLoaded', function() {
-    const tooltip = document.getElementById('trendTooltip');
-    const tooltipContent = document.getElementById('tooltipContent');
-    const trendPoints = document.querySelectorAll('.trend-point');
+// Chart tooltip functionality
+function showChartTooltip(event, element) {
+    const tooltip = document.getElementById('chartTooltip');
+    const tooltipContent = document.getElementById('chartTooltipContent');
     
-    trendPoints.forEach(point => {
-        point.addEventListener('mouseenter', function(e) {
-            const day = this.dataset.day;
-            const type = this.dataset.type;
-            const count = this.dataset.count;
-            
-            // Set tooltip content
-            tooltipContent.innerHTML = `
-                <div class="font-bold">${day}</div>
-                <div>${type}: <span class="font-semibold">${count}</span></div>
-            `;
-            
-            // Show tooltip
-            tooltip.classList.remove('hidden');
-        });
-        
-        point.addEventListener('mousemove', function(e) {
-            // Position tooltip near cursor
-            const rect = e.currentTarget.getBoundingClientRect();
-            const parentRect = tooltip.parentElement.getBoundingClientRect();
-            
-            // Calculate position relative to parent
-            let x = e.clientX - parentRect.left + 10;
-            let y = e.clientY - parentRect.top - 10;
-            
-            // Adjust if tooltip goes off screen
-            if (x + tooltip.offsetWidth > parentRect.width) {
-                x = e.clientX - parentRect.left - tooltip.offsetWidth - 10;
-            }
-            if (y < 0) {
-                y = e.clientY - parentRect.top + 20;
-            }
-            
-            tooltip.style.left = x + 'px';
-            tooltip.style.top = y + 'px';
-        });
-        
-        point.addEventListener('mouseleave', function() {
-            tooltip.classList.add('hidden');
-        });
-    });
-});
+    const day = element.dataset.day;
+    const completed = element.dataset.completed;
+    const coming = element.dataset.coming;
+    const missed = element.dataset.missed;
+    
+    // Set tooltip content with all three metrics
+    tooltipContent.innerHTML = `
+        <div class="font-bold mb-1 text-center border-b border-gray-600 pb-1">${day}</div>
+        <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                <span>Completed: <span class="font-semibold">${completed}</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                <span>Coming: <span class="font-semibold">${coming}</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                <span>Missed: <span class="font-semibold">${missed}</span></span>
+            </div>
+        </div>
+    `;
+    
+    // Position tooltip near cursor
+    const parentRect = tooltip.parentElement.getBoundingClientRect();
+    let x = event.clientX - parentRect.left + 15;
+    let y = event.clientY - parentRect.top - 10;
+    
+    // Adjust if tooltip goes off screen
+    if (x + 150 > parentRect.width) {
+        x = event.clientX - parentRect.left - 150 - 15;
+    }
+    if (y < 0) {
+        y = event.clientY - parentRect.top + 20;
+    }
+    
+    tooltip.style.left = x + 'px';
+    tooltip.style.top = y + 'px';
+    tooltip.classList.remove('hidden');
+}
+
+function hideChartTooltip() {
+    const tooltip = document.getElementById('chartTooltip');
+    tooltip.classList.add('hidden');
+}
 </script>
 {% endblock %}
