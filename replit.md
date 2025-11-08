@@ -90,27 +90,28 @@ Each emotion includes:
 
 ## AI Integration Status
 
-### Hybrid Architecture (Perplexity + OpenAI Vision)
+### Perplexity-Only Architecture
 
-**Perplexity AI (Primary Text AI Engine)**
+**Perplexity AI (Exclusive AI Engine)**
 - ✅ **Fully configured and working**
-- Used for: Personalized greetings, nurse responses, weekly insights, medical information
-- Model: sonar (lightweight, cost-effective model)
-- Handles: All text-based AI features
+- Used for: ALL AI features in the application
+  - Personalized greetings
+  - Nurse chat responses
+  - Medical information queries
+  - Weekly insights and reflections
+  - Symptom analysis
+- Model: sonar (Perplexity's lightweight, cost-effective model)
+- API Key: `PERPLEXITY_API_KEY` (user-provided via Replit Secrets)
 
-**OpenAI Vision (Image Analysis)**
-- ✅ **Active for vision capabilities only**
-- Used for: Image analysis in First-Aid chat
-- Model: gpt-4o
-- Reason: Perplexity API does not support image/vision analysis
-- Implementation: VisionService class with lazy initialization, provider gating, and graceful degradation
-- Handles: Medical image analysis with nurse personality integration
+**OpenAI Removed**
+- ❌ OpenAI completely removed from codebase
+- ❌ Image analysis feature removed (Perplexity doesn't support vision)
+- ✅ Users can describe symptoms/concerns in text instead
 
 ## Environment Variables
 - `DATABASE_URL` - PostgreSQL connection (auto-configured)
 - `SESSION_SECRET` - Flask session secret (auto-configured)
-- `PERPLEXITY_API_KEY` - Perplexity API key (user-provided)
-- `OPENAI_API_KEY` - OpenAI API key for vision analysis (user-provided)
+- `PERPLEXITY_API_KEY` - Perplexity API key (user-provided) **REQUIRED**
 - `REPL_ID` - Replit project ID (auto-configured)
 
 ## Key Features
@@ -136,31 +137,38 @@ Each emotion includes:
 
 ## Recent Changes (Nov 8, 2025)
 
-### Bug Fixes (Latest Session)
-- ✅ **Fixed database schema** - Added missing columns (current_emotion, tour_completed, image_path)
-- ✅ **Fixed Perplexity API error** - Updated deprecated model name from llama-3.1-sonar-small-128k-online to sonar
-- ✅ **Fixed JavaScript timing issue** - Moved tour initialization to proper script block to prevent "startTourIfNeeded is not defined" error
-- ✅ Fixed logout error - Added null check for replit.token to prevent AttributeError
+### Latest Update - Complete Perplexity Migration & UX Overhaul
+- ✅ **Removed OpenAI Completely** - Now uses ONLY Perplexity API for all AI features
+  - Removed all OpenAI imports, dependencies, and API calls
+  - Removed image upload feature (Perplexity doesn't support vision)
+  - Cleaned up pyproject.toml and ai_helpers.py
+  - Only requires `PERPLEXITY_API_KEY` environment variable
 
-### Major Enhancements
-- ✅ **Hybrid AI Architecture** - Perplexity for text chat, OpenAI Vision for image analysis
-- ✅ **Created Asset Folder Structure** - Organized folders for avatars, animations, feelings, sounds, and icons
-- ✅ **Implemented 10-Emotion Nurse Feelings System** - Complete emotional intelligence with labels, descriptions, and triggers
-- ✅ **Interactive Onboarding Tour** - Step-by-step tooltips with persistent completion tracking
-- ✅ **Theme Switcher** - Light/Dark/Auto modes with localStorage persistence
+- ✅ **Fixed Theme System** - Complete dark mode consistency
+  - All elements now properly respect theme variables
+  - Tour tooltips work correctly in dark mode
+  - Navbar, cards, buttons, forms all theme-aware
+  - No more light/dark mode mixing
+
+- ✅ **Redesigned Navigation** - Profile dropdown menu
+  - Main navbar shows only: Dashboard | Reminders | First-Aid | Medical History
+  - Profile avatar dropdown contains: Settings, Reflections, Language selector, Logout
+  - Integrated theme switcher and help button
+  - Fully responsive design
+
+- ✅ **Onboarding Validation** - Mandatory field validation
+  - Client-side validation with inline error messages
+  - Server-side validation with proper error handling
+  - Required fields: Name, Gender, DOB, Contact, Address, Emergency Contact, Nurse Name
+  - Clear red asterisks and error feedback
+
+### Previous Enhancements
+- ✅ **Fixed database schema** - Added missing columns (current_emotion, tour_completed)
+- ✅ **Fixed Perplexity API error** - Updated deprecated model name to "sonar"
+- ✅ **Implemented 10-Emotion Nurse Feelings System** - Complete emotional intelligence
+- ✅ **Interactive Onboarding Tour** - Step-by-step tooltips with persistence
+- ✅ **Theme Switcher** - Light/Dark/Auto modes with localStorage
 - ✅ **Help Center Modal** - FAQs, feature guide, and tour replay
-- ✅ **Image Upload for First-Aid** - Medical image analysis with OpenAI Vision
-
-### Technical Improvements
-- Added `current_emotion` and `tour_completed` fields to database
-- Created `emotions.py` module with emotion logic and determination algorithm
-- Implemented VisionService class with lazy initialization and error handling
-- Added server-side image validation (size, type, MIME checking)
-- Images stored to disk (static/uploads/chat_images/) with path references in database
-- Enhanced dashboard UI to display full emotion information
-- **Integrated navbar** - Moved theme switcher and help button into navbar for better UX
-- **Language selector in navbar** - Added quick access to switch between English and Hindi
-- **Responsive navbar** - All items scale properly on mobile devices
 
 ## Pending Enhancements
 

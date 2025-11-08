@@ -46,23 +46,23 @@
 }
 
 .tour-tooltip-content {
-    background: white;
+    background: var(--card-bg);
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    border: 2px solid #a855f7;
+    border: 2px solid var(--accent-purple);
 }
 
 .tour-tooltip-title {
     font-size: 1.25rem;
     font-weight: bold;
     margin-bottom: 8px;
-    color: #1f2937;
+    color: var(--text-primary);
 }
 
 .tour-tooltip-text {
     font-size: 0.95rem;
-    color: #4b5563;
+    color: var(--text-secondary);
     margin-bottom: 16px;
     line-height: 1.5;
 }
@@ -76,7 +76,7 @@
 
 .tour-progress {
     font-size: 0.85rem;
-    color: #9ca3af;
+    color: var(--text-muted);
     font-weight: 500;
 }
 
@@ -98,25 +98,25 @@
 }
 
 .tour-btn-skip {
-    background: #f3f4f6;
-    color: #6b7280;
+    background: var(--bg-secondary);
+    color: var(--text-muted);
 }
 
 .tour-btn-skip:hover {
-    background: #e5e7eb;
+    background: var(--border-color);
 }
 
 .tour-btn-prev {
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: rgba(168, 85, 247, 0.2);
+    color: var(--accent-purple);
 }
 
 .tour-btn-prev:hover {
-    background: #c7d2fe;
+    background: rgba(168, 85, 247, 0.3);
 }
 
 .tour-btn-next {
-    background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    background: linear-gradient(135deg, var(--purple-gradient-start) 0%, var(--purple-gradient-end) 100%);
     color: white;
 }
 

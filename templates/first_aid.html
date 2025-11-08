@@ -19,30 +19,14 @@
                         {% for msg in messages %}
                         <div class="{% if msg.role == 'user' %}text-right{% endif %}">
                             <div class="inline-block px-4 py-2 rounded-lg {% if msg.role == 'user' %}bg-purple-100{% else %}bg-gray-100{% endif %} max-w-md">
-                                {% if msg.image_path %}
-                                <img src="{{ msg.image_path }}" alt="Uploaded image" class="rounded-lg mb-2 max-w-full">
-                                {% endif %}
                                 {{ msg.content }}
                             </div>
                         </div>
                         {% endfor %}
                     </div>
                     
-                    <div id="imagePreview" class="mb-2 hidden">
-                        <div class="relative inline-block">
-                            <img id="previewImg" src="" alt="Preview" class="max-h-24 rounded-lg">
-                            <button onclick="clearImage()" class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600">
-                                ×
-                            </button>
-                        </div>
-                    </div>
-                    
                     <div class="flex gap-2">
-                        <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageSelect(event)">
-                        <button onclick="document.getElementById('imageInput').click()" class="bg-gray-100 px-4 py-3 rounded-lg hover:bg-gray-200 transition-all" title="Upload image">
-                            📷
-                        </button>
-                        <input type="text" id="chatInput" placeholder="Describe your concern or upload an image..." 
+                        <input type="text" id="chatInput" placeholder="Describe your symptoms or concern..." 
                                class="flex-1 px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-purple-500"
                                onkeypress="if(event.key === 'Enter') sendMessage()">
                         <button onclick="sendMessage()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg font-bold hover:shadow-xl transition-all">
@@ -82,7 +66,6 @@
 
 <script>
 let isEmergency = false;
-let currentImage = null;
 
 function toggleEmergency() {
     isEmergency = !isEmergency;
@@ -98,45 +81,15 @@ function toggleEmergency() {
     }
 }
 
-function handleImageSelect(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    
-    if (file.size > 5 * 1024 * 1024) {
-        alert('Image size must be less than 5MB');
-        return;
-    }
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        currentImage = e.target.result;
-        document.getElementById('previewImg').src = e.target.result;
-        document.getElementById('imagePreview').classList.remove('hidden');
-    };
-    reader.readAsDataURL(file);
-}
-
-function clearImage() {
-    currentImage = null;
-    document.getElementById('imageInput').value = '';
-    document.getElementById('imagePreview').classList.add('hidden');
-}
-
 async function sendMessage() {
     const input = document.getElementById('chatInput');
     const message = input.value.trim();
     
-    if (!message && !currentImage) return;
+    if (!message) return;
     
     const messagesDiv = document.getElementById('chatMessages');
     
-    let messageHTML = '<div class="text-right"><div class="inline-block px-4 py-2 rounded-lg bg-purple-100 max-w-md">';
-    if (currentImage) {
-        messageHTML += `<img src="${currentImage}" alt="Uploaded image" class="rounded-lg mb-2 max-w-full">`;
-    }
-    messageHTML += `${message || 'Uploaded an image'}</div></div>`;
-    
-    messagesDiv.innerHTML += messageHTML;
+    messagesDiv.innerHTML += '<div class="text-right"><div class="inline-block px-4 py-2 rounded-lg bg-purple-100 max-w-md">' + message + '</div></div>';
     
     input.value = '';
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
@@ -145,13 +98,10 @@ async function sendMessage() {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
-            message: message || '',
-            emergency: isEmergency,
-            image: currentImage
+            message: message,
+            emergency: isEmergency
         })
     });
-    
-    clearImage();
     
     const data = await response.json();
     messagesDiv.innerHTML += `

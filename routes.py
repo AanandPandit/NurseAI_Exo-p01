@@ -37,21 +37,71 @@ def onboarding():
 def complete_onboarding():
     data = request.json
     
-    current_user.name = data.get('name')
-    current_user.gender = data.get('gender')
+    errors = []
+    
+    name = data.get('name', '').strip()
+    if not name:
+        errors.append('Name is required')
+    elif len(name) < 2:
+        errors.append('Name must be at least 2 characters')
+    
+    gender = data.get('gender', '').strip()
+    if not gender:
+        errors.append('Gender is required')
+    
+    dob_str = data.get('dob', '').strip()
+    if not dob_str:
+        errors.append('Date of birth is required')
+    else:
+        try:
+            dob = datetime.strptime(dob_str, '%Y-%m-%d').date()
+            if dob > date.today():
+                errors.append('Date of birth cannot be in the future')
+        except ValueError:
+            errors.append('Invalid date of birth format')
+    
+    contact = data.get('contact', '').strip()
+    if not contact:
+        errors.append('Contact number is required')
+    elif len(contact) < 10:
+        errors.append('Contact number must be at least 10 digits')
+    
+    address = data.get('address', '').strip()
+    if not address:
+        errors.append('Address is required')
+    elif len(address) < 5:
+        errors.append('Address must be at least 5 characters')
+    
+    emergency_contact = data.get('emergency_contact', '').strip()
+    if not emergency_contact:
+        errors.append('Emergency contact is required')
+    elif len(emergency_contact) < 10:
+        errors.append('Emergency contact must be at least 10 digits')
+    
+    nurse_name = data.get('nurse_name', '').strip()
+    if not nurse_name:
+        errors.append('Nurse name is required')
+    elif len(nurse_name) < 2:
+        errors.append('Nurse name must be at least 2 characters')
+    
+    if errors:
+        return jsonify({'error': '; '.join(errors)}), 400
+    
+    current_user.name = name
+    current_user.gender = gender
     current_user.age = data.get('age')
-    current_user.dob = datetime.strptime(data.get('dob'), '%Y-%m-%d').date() if data.get('dob') else None
-    current_user.contact = data.get('contact')
-    current_user.address = data.get('address')
-    current_user.emergency_contact = data.get('emergency_contact')
+    current_user.dob = datetime.strptime(dob_str, '%Y-%m-%d').date()
+    current_user.contact = contact
+    current_user.address = address
+    current_user.emergency_contact = emergency_contact
     current_user.onboarding_completed = True
     
     nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
     if not nurse:
         nurse = NurseProfile(user_id=current_user.id)
     
-    nurse.nurse_name = data.get('nurse_name', 'NurseAI')
-    nurse.nurse_avatar = data.get('nurse_avatar', 'default')
+    nurse.nurse_name = nurse_name
+    nurse.nurse_avatar = data.get('nurse_avatar', 'heart')
     nurse.care_style = data.get('care_style', 'balanced')
     nurse.tone_preference = data.get('tone_preference', 'warm')
     
@@ -239,48 +289,17 @@ def first_aid():
 @app.route('/api/chat', methods=['POST'])
 @require_login
 def chat():
-    import base64
-    import os
-    from datetime import datetime
-    from ai_helpers import vision_service
-    
     data = request.json
     user_message = data.get('message', '')
     is_emergency = data.get('emergency', False)
-    image_data = data.get('image')
     
-    image_path = None
-    
-    if image_data:
-        try:
-            img_data = image_data.split(',')[1] if ',' in image_data else image_data
-            decoded_data = base64.b64decode(img_data)
-            
-            if len(decoded_data) > 5 * 1024 * 1024:
-                return jsonify({'error': 'Image size exceeds 5MB limit'}), 400
-            
-            import imghdr
-            image_type = imghdr.what(None, h=decoded_data)
-            if image_type not in ['jpeg', 'jpg', 'png', 'gif', 'webp']:
-                return jsonify({'error': 'Invalid image type. Only JPEG, PNG, GIF, and WebP are allowed'}), 400
-            
-            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-            filename = f"{current_user.id}_{timestamp}.{image_type}"
-            filepath = os.path.join('static', 'uploads', 'chat_images', filename)
-            
-            with open(filepath, 'wb') as f:
-                f.write(decoded_data)
-            
-            image_path = f'/static/uploads/chat_images/{filename}'
-        except Exception as e:
-            print(f"Image save error: {e}")
-            return jsonify({'error': 'Failed to process image'}), 500
+    if not user_message or not user_message.strip():
+        return jsonify({'error': 'Message is required'}), 400
     
     user_chat = ChatMessage(
         user_id=current_user.id,
         role='user',
-        content=user_message or "Uploaded an image",
-        image_path=image_path,
+        content=user_message,
         is_emergency=is_emergency
     )
     
@@ -292,20 +311,16 @@ def chat():
         nurse.heartbeat_speed = 'fast'
         db.session.commit()
     
-    if image_data:
-        img_data = image_data.split(',')[1] if ',' in image_data else image_data
-        response_text = vision_service.analyze_image(img_data, user_message or "What do you see in this image?", nurse)
+    recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
+    recent_messages.reverse()
+    
+    messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
+    messages.append({'role': 'user', 'content': user_message})
+    
+    if 'medical' in user_message.lower() or 'symptom' in user_message.lower():
+        response_text = get_medical_info(user_message)
     else:
-        recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
-        recent_messages.reverse()
-        
-        messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
-        messages.append({'role': 'user', 'content': user_message})
-        
-        if 'medical' in user_message.lower() or 'symptom' in user_message.lower():
-            response_text = get_medical_info(user_message)
-        else:
-            response_text = get_nurse_response(messages, nurse, is_emergency)
+        response_text = get_nurse_response(messages, nurse, is_emergency)
     
     ai_chat = ChatMessage(
         user_id=current_user.id,
@@ -316,7 +331,7 @@ def chat():
     db.session.add(ai_chat)
     db.session.commit()
     
-    return jsonify({'response': response_text, 'image_path': image_path})
+    return jsonify({'response': response_text})
 
 @app.route('/medical-history')
 @require_login

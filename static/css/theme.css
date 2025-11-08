@@ -50,10 +50,11 @@ body {
 [data-theme="dark"] h1,
 [data-theme="dark"] h2,
 [data-theme="dark"] h3,
-[data-theme="dark"] h4,
-[data-theme="dark"] p,
-[data-theme="dark"] span,
-[data-theme="dark"] div {
+[data-theme="dark"] h4 {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] p:not([class*="gradient"]):not([class*="text-transparent"]) {
     color: var(--text-primary);
 }
 
@@ -108,4 +109,78 @@ body {
 [data-theme="dark"] .from-purple-50,
 [data-theme="dark"] .to-pink-50 {
     background-color: var(--bg-secondary) !important;
+}
+
+[data-theme="dark"] button:not([class*="gradient"]):not([class*="bg-red"]):not([class*="bg-purple"]):not([class*="bg-pink"]),
+[data-theme="dark"] .button:not([class*="gradient"]) {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .rounded-2xl,
+[data-theme="dark"] .rounded-xl,
+[data-theme="dark"] .rounded-lg {
+    background-color: var(--card-bg);
+}
+
+[data-theme="dark"] .backdrop-blur {
+    backdrop-filter: blur(10px);
+}
+
+[data-theme="dark"] nav {
+    background-color: var(--card-bg) !important;
+}
+
+[data-theme="dark"] .nav-link {
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .nav-link:hover {
+    color: white;
+}
+
+[data-theme="dark"] .nav-select {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .nav-theme-toggle {
+    background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .nav-help-btn {
+    background: var(--bg-secondary);
+    color: var(--accent-purple);
+    border-color: var(--accent-purple);
+}
+
+[data-theme="dark"] .bg-purple-100,
+[data-theme="dark"] .bg-pink-100,
+[data-theme="dark"] .bg-blue-100 {
+    background-color: rgba(168, 85, 247, 0.1) !important;
+}
+
+[data-theme="dark"] .text-purple-600,
+[data-theme="dark"] .text-pink-600 {
+    color: var(--accent-purple) !important;
+}
+
+[data-theme="dark"] .bg-purple-600,
+[data-theme="dark"] .bg-pink-600 {
+    background-color: var(--accent-purple) !important;
+}
+
+[data-theme="dark"] .hover\:bg-purple-700:hover,
+[data-theme="dark"] .hover\:bg-pink-700:hover {
+    background-color: var(--purple-gradient-start) !important;
+}
+
+[data-theme="dark"] .text-transparent {
+    color: transparent;
+}
+
+[data-theme="dark"] .bg-clip-text {
+    -webkit-background-clip: text;
+    background-clip: text;
 }

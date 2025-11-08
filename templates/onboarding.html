@@ -12,46 +12,53 @@
             
             <div class="space-y-4">
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2">What should I call you?</label>
-                    <input type="text" id="name" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your name">
+                    <label class="block text-gray-700 font-bold mb-2">What should I call you? <span class="text-red-500">*</span></label>
+                    <input type="text" id="name" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your name" required>
+                    <div id="name-error" class="error-message hidden"></div>
                 </div>
                 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-gray-700 font-bold mb-2">Gender</label>
-                        <select id="gender" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                        <label class="block text-gray-700 font-bold mb-2">Gender <span class="text-red-500">*</span></label>
+                        <select id="gender" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" required>
                             <option value="">Select</option>
                             <option value="male">Male</option>
                             <option value="female">Female</option>
                             <option value="other">Other</option>
                             <option value="prefer-not-to-say">Prefer not to say</option>
                         </select>
+                        <div id="gender-error" class="error-message hidden"></div>
                     </div>
                     
                     <div>
                         <label class="block text-gray-700 font-bold mb-2">Age</label>
-                        <input type="number" id="age" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your age">
+                        <input type="number" id="age" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your age" min="1" max="120">
+                        <div id="age-error" class="error-message hidden"></div>
                     </div>
                 </div>
                 
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2">Date of Birth</label>
-                    <input type="date" id="dob" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none">
+                    <label class="block text-gray-700 font-bold mb-2">Date of Birth <span class="text-red-500">*</span></label>
+                    <input type="date" id="dob" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" required>
+                    <div id="dob-error" class="error-message hidden"></div>
                 </div>
                 
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2">Contact Number</label>
-                    <input type="tel" id="contact" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your phone number">
+                    <label class="block text-gray-700 font-bold mb-2">Contact Number <span class="text-red-500">*</span></label>
+                    <input type="tel" id="contact" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Your phone number" required>
+                    <div id="contact-error" class="error-message hidden"></div>
                 </div>
                 
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2">Address</label>
-                    <textarea id="address" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" rows="2" placeholder="Your address"></textarea>
+                    <label class="block text-gray-700 font-bold mb-2">Address <span class="text-red-500">*</span></label>
+                    <textarea id="address" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" rows="2" placeholder="Your address" required></textarea>
+                    <div id="address-error" class="error-message hidden"></div>
                 </div>
                 
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2">Emergency Contact</label>
-                    <input type="tel" id="emergency_contact" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Emergency contact number">
+                    <label class="block text-gray-700 font-bold mb-2">Emergency Contact <span class="text-red-500">*</span></label>
+                    <input type="tel" id="emergency_contact" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="Emergency contact number" required>
+                    <div id="emergency-contact-error" class="error-message hidden"></div>
                 </div>
                 
                 <button onclick="nextStep()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-lg font-bold text-lg hover:shadow-xl transform hover:scale-105 transition-all">
@@ -69,8 +76,9 @@
             
             <div class="space-y-6">
                 <div>
-                    <label class="block text-gray-700 font-bold mb-2">What would you like to name your nurse?</label>
-                    <input type="text" id="nurse_name" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="e.g., Luna, Alex, Care" value="NurseAI">
+                    <label class="block text-gray-700 font-bold mb-2">What would you like to name your nurse? <span class="text-red-500">*</span></label>
+                    <input type="text" id="nurse_name" class="w-full px-4 py-3 border-2 border-purple-300 rounded-lg focus:border-purple-500 focus:outline-none" placeholder="e.g., Luna, Alex, Care" value="NurseAI" required>
+                    <div id="nurse-name-error" class="error-message hidden"></div>
                 </div>
                 
                 <div>
@@ -117,14 +125,133 @@
     </div>
 </div>
 
+<style>
+.error-message {
+    color: #dc2626;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+.error-message.hidden {
+    display: none;
+}
+
+.input-error {
+    border-color: #dc2626 !important;
+}
+</style>
+
 <script>
 let currentStep = 1;
 
+function showError(fieldId, message) {
+    const errorDiv = document.getElementById(fieldId + '-error');
+    const input = document.getElementById(fieldId);
+    
+    if (errorDiv && input) {
+        errorDiv.textContent = message;
+        errorDiv.classList.remove('hidden');
+        input.classList.add('input-error');
+    }
+}
+
+function clearError(fieldId) {
+    const errorDiv = document.getElementById(fieldId + '-error');
+    const input = document.getElementById(fieldId);
+    
+    if (errorDiv && input) {
+        errorDiv.classList.add('hidden');
+        input.classList.remove('input-error');
+    }
+}
+
+function clearAllErrors() {
+    document.querySelectorAll('.error-message').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+}
+
+function validateStep1() {
+    clearAllErrors();
+    let isValid = true;
+    
+    const name = document.getElementById('name').value.trim();
+    if (!name) {
+        showError('name', 'Please enter your name');
+        isValid = false;
+    } else if (name.length < 2) {
+        showError('name', 'Name must be at least 2 characters');
+        isValid = false;
+    }
+    
+    const gender = document.getElementById('gender').value;
+    if (!gender) {
+        showError('gender', 'Please select your gender');
+        isValid = false;
+    }
+    
+    const dob = document.getElementById('dob').value;
+    if (!dob) {
+        showError('dob', 'Please select your date of birth');
+        isValid = false;
+    } else {
+        const dobDate = new Date(dob);
+        const today = new Date();
+        if (dobDate > today) {
+            showError('dob', 'Date of birth cannot be in the future');
+            isValid = false;
+        }
+    }
+    
+    const contact = document.getElementById('contact').value.trim();
+    if (!contact) {
+        showError('contact', 'Please enter your contact number');
+        isValid = false;
+    } else if (contact.length < 10) {
+        showError('contact', 'Please enter a valid contact number');
+        isValid = false;
+    }
+    
+    const address = document.getElementById('address').value.trim();
+    if (!address) {
+        showError('address', 'Please enter your address');
+        isValid = false;
+    } else if (address.length < 5) {
+        showError('address', 'Please enter a complete address');
+        isValid = false;
+    }
+    
+    const emergencyContact = document.getElementById('emergency_contact').value.trim();
+    if (!emergencyContact) {
+        showError('emergency-contact', 'Please enter emergency contact number');
+        isValid = false;
+    } else if (emergencyContact.length < 10) {
+        showError('emergency-contact', 'Please enter a valid emergency contact');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function validateStep2() {
+    clearAllErrors();
+    let isValid = true;
+    
+    const nurseName = document.getElementById('nurse_name').value.trim();
+    if (!nurseName) {
+        showError('nurse-name', 'Please enter a name for your nurse');
+        isValid = false;
+    } else if (nurseName.length < 2) {
+        showError('nurse-name', 'Nurse name must be at least 2 characters');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
 function nextStep() {
     if (currentStep === 1) {
-        const name = document.getElementById('name').value;
-        if (!name) {
-            alert('Please enter your name');
+        if (!validateStep1()) {
             return;
         }
         document.getElementById('step1').classList.add('hidden');
@@ -150,28 +277,40 @@ function selectAvatar(avatar) {
 }
 
 async function completeOnboarding() {
+    if (!validateStep2()) {
+        return;
+    }
+    
     const data = {
-        name: document.getElementById('name').value,
+        name: document.getElementById('name').value.trim(),
         gender: document.getElementById('gender').value,
-        age: parseInt(document.getElementById('age').value),
+        age: parseInt(document.getElementById('age').value) || null,
         dob: document.getElementById('dob').value,
-        contact: document.getElementById('contact').value,
-        address: document.getElementById('address').value,
-        emergency_contact: document.getElementById('emergency_contact').value,
-        nurse_name: document.getElementById('nurse_name').value,
+        contact: document.getElementById('contact').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        emergency_contact: document.getElementById('emergency_contact').value.trim(),
+        nurse_name: document.getElementById('nurse_name').value.trim(),
         nurse_avatar: document.getElementById('nurse_avatar').value,
         tone_preference: document.getElementById('tone_preference').value,
         care_style: document.getElementById('care_style').value
     };
     
-    const response = await fetch('/api/complete-onboarding', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(data)
-    });
-    
-    if (response.ok) {
-        window.location.href = '/dashboard';
+    try {
+        const response = await fetch('/api/complete-onboarding', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            window.location.href = '/dashboard';
+        } else {
+            alert(result.error || 'Failed to complete onboarding. Please try again.');
+        }
+    } catch (error) {
+        alert('Network error. Please check your connection and try again.');
     }
 }
 

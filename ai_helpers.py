@@ -1,10 +1,8 @@
 import os
 import json
 import requests
-import base64
 
 PERPLEXITY_API_KEY = os.environ.get("PERPLEXITY_API_KEY")
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 
 def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak_data=None):
     context = f"You are {nurse_name}, an emotionally intelligent AI nurse companion. "
@@ -163,75 +161,3 @@ def get_quote_of_day():
     import random
     return random.choice(quotes)
 
-class VisionService:
-    """
-    Vision analysis service layer with provider gating and error handling.
-    Uses OpenAI Vision API as Perplexity does not support image analysis.
-    """
-    
-    def __init__(self):
-        self.openai_available = bool(OPENAI_API_KEY)
-        self.client = None
-    
-    def _init_client(self):
-        """Lazy initialization of OpenAI client on first use."""
-        if self.client is None and self.openai_available:
-            try:
-                from openai import OpenAI
-                self.client = OpenAI(api_key=OPENAI_API_KEY)
-            except Exception as e:
-                print(f"OpenAI client initialization failed: {e}")
-                self.openai_available = False
-                self.client = None
-    
-    def analyze_image(self, image_data, user_message="What do you see in this image?", nurse_profile=None):
-        """
-        Analyze an image using OpenAI Vision API
-        image_data: base64 encoded image string
-        Returns: Analysis text or fallback message
-        """
-        self._init_client()
-        
-        if not self.openai_available or self.client is None:
-            return "Image analysis is currently unavailable. Please describe your concern in words, and I'll be happy to help."
-        
-        try:
-            system_content = "You are a medical assistant analyzing health-related images. "
-            if nurse_profile:
-                system_content = f"You are {nurse_profile.nurse_name}, a caring AI nurse analyzing health-related images. "
-                system_content += f"Your tone is {nurse_profile.tone_preference}. "
-            
-            system_content += "Provide helpful observations about the image. If it appears to be a medical concern, describe what you see and recommend consulting a healthcare professional. Be empathetic and clear."
-            
-            response = self.client.chat.completions.create(
-                model="gpt-4o",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": system_content
-                    },
-                    {
-                        "role": "user",
-                        "content": [
-                            {
-                                "type": "text",
-                                "text": user_message
-                            },
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": f"data:image/jpeg;base64,{image_data}"
-                                }
-                            }
-                        ]
-                    }
-                ],
-                max_tokens=500
-            )
-            
-            return response.choices[0].message.content
-        except Exception as e:
-            print(f"Vision service error: {e}")
-            return "I'm having trouble analyzing the image right now. Please try again or describe your concern in words."
-
-vision_service = VisionService()
