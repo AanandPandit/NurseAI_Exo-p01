@@ -221,6 +221,119 @@ def update_mood():
     
     return jsonify({'success': True, 'nurse_mood': nurse.current_mood})
 
+@app.route('/api/select-emotion', methods=['POST'])
+@require_login
+def select_emotion():
+    data = request.json
+    emotion = data.get('emotion')
+    
+    # Save user emotion to mood tracking
+    mood = UserMood(
+        user_id=current_user.id,
+        mood=emotion,
+        mood_emoji='',
+        note=f'User feeling: {emotion}'
+    )
+    db.session.add(mood)
+    
+    nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
+    
+    # Human-like nurse emotional responses to user emotions
+    emotion_responses = {
+        'happy': {
+            'nurse_emotion': 'Happy',
+            'nurse_mood': 'joyful',
+            'energy': 85,
+            'heartbeat': 'fast',
+            'message': f"I'm so happy to see you feeling good! Your joy makes my day brighter! 😊"
+        },
+        'sad': {
+            'nurse_emotion': 'Worried',
+            'nurse_mood': 'concerned',
+            'energy': 55,
+            'heartbeat': 'slow',
+            'message': f"I'm here for you. It's okay to feel sad sometimes. Let's work through this together. 💙"
+        },
+        'anxious': {
+            'nurse_emotion': 'Worried',
+            'nurse_mood': 'concerned',
+            'energy': 65,
+            'heartbeat': 'fast',
+            'message': f"I can feel your anxiety. Let's take a deep breath together. I'm right here with you. 🤗"
+        },
+        'calm': {
+            'nurse_emotion': 'Calm',
+            'nurse_mood': 'peaceful',
+            'energy': 70,
+            'heartbeat': 'slow',
+            'message': f"Your calm energy is beautiful! I'm feeling peaceful too. Let's keep this serenity. 🧘"
+        },
+        'energetic': {
+            'nurse_emotion': 'Energetic',
+            'nurse_mood': 'excited',
+            'energy': 95,
+            'heartbeat': 'fast',
+            'message': f"Wow! Your energy is contagious! I'm feeling pumped up too! Let's make today amazing! ⚡"
+        },
+        'tired': {
+            'nurse_emotion': 'Sleepy',
+            'nurse_mood': 'tired',
+            'energy': 40,
+            'heartbeat': 'slow',
+            'message': f"I can tell you're tired. Rest is important, dear. Let me help you recharge. 😴"
+        },
+        'frustrated': {
+            'nurse_emotion': 'Frustrated',
+            'nurse_mood': 'frustrated',
+            'energy': 60,
+            'heartbeat': 'fast',
+            'message': f"I understand your frustration. It's okay to feel this way. I'm here to support you. 💪"
+        },
+        'excited': {
+            'nurse_emotion': 'Excited',
+            'nurse_mood': 'thrilled',
+            'energy': 90,
+            'heartbeat': 'fast',
+            'message': f"Your excitement is infectious! I'm thrilled for you! Let's celebrate this moment! 🎉"
+        },
+        'worried': {
+            'nurse_emotion': 'Worried',
+            'nurse_mood': 'concerned',
+            'energy': 50,
+            'heartbeat': 'normal',
+            'message': f"I feel your worry. Remember, I'm here to help you navigate through this. You're not alone. 🌸"
+        },
+        'content': {
+            'nurse_emotion': 'Happy',
+            'nurse_mood': 'satisfied',
+            'energy': 75,
+            'heartbeat': 'normal',
+            'message': f"Your contentment warms my heart! I'm happy you're feeling at peace. 😌"
+        }
+    }
+    
+    response_data = emotion_responses.get(emotion, {
+        'nurse_emotion': 'Happy',
+        'nurse_mood': 'neutral',
+        'energy': 70,
+        'heartbeat': 'normal',
+        'message': f"Thank you for sharing how you feel! I'm here for you always. 💜"
+    })
+    
+    if nurse:
+        nurse.current_emotion = response_data['nurse_emotion']
+        nurse.current_mood = response_data['nurse_mood']
+        nurse.energy_level = response_data['energy']
+        nurse.heartbeat_speed = response_data['heartbeat']
+    
+    db.session.commit()
+    
+    return jsonify({
+        'success': True,
+        'message': response_data['message'],
+        'nurse_emotion': response_data['nurse_emotion']
+    })
+
 @app.route('/api/complete-tour', methods=['POST'])
 @require_login
 def complete_tour():
