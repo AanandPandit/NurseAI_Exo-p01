@@ -4,7 +4,7 @@ import uuid
 from functools import wraps
 from urllib.parse import urlencode
 
-from flask import g, session, redirect, request, render_template, url_for
+from flask import g, session, redirect, request, render_template, url_for, jsonify
 from flask_dance.consumer import (
     OAuth2ConsumerBlueprint,
     oauth_authorized,
@@ -152,11 +152,17 @@ def handle_error(blueprint, error, error_description=None, error_uri=None):
 def require_login(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
+        is_api_request = request.path.startswith('/api/')
+        
         if not current_user.is_authenticated:
+            if is_api_request:
+                return jsonify({"error": "Unauthorized"}), 401
             session["next_url"] = get_next_navigation_url(request)
             return redirect(url_for('replit_auth.login'))
 
         if replit.token is None:
+            if is_api_request:
+                return jsonify({"error": "Unauthorized"}), 401
             session["next_url"] = get_next_navigation_url(request)
             return redirect(url_for('replit_auth.login'))
 
@@ -166,6 +172,8 @@ def require_login(f):
             try:
                 token = replit.refresh_token(token_url=refresh_token_url, client_id=os.environ['REPL_ID'])
             except InvalidGrantError:
+                if is_api_request:
+                    return jsonify({"error": "Unauthorized"}), 401
                 session["next_url"] = get_next_navigation_url(request)
                 return redirect(url_for('replit_auth.login'))
             replit.token_updater(token)
