@@ -15,7 +15,7 @@ NurseAI is a full-stack emotionally intelligent AI co-care health companion that
 - ✅ **Emotionally Adaptive Dashboard** - Mood check-in, personalized greetings, Co-Care Score
 - ✅ **10-Emotion Nurse Feelings System** - Nurse displays detailed emotions with labels, descriptions, and behavioral triggers
 - ✅ **Co-Care Planner** - Routine management with celebration animations
-- ✅ **First-Aid Co-Assist** - AI chat with emergency mode and image upload capability
+- ✅ **First-Aid Co-Assist** - AI chat with emergency mode (text-only, Perplexity-powered)
 - ✅ **Medical History** - File upload/view with reflective notes
 - ✅ **Co-Reflection & Growth** - Weekly journal with AI insights and preference learning
 - ✅ **Settings** - Profile editing, language selection (English/Hindi)
@@ -137,7 +137,18 @@ Each emotion includes:
 
 ## Recent Changes (Nov 8, 2025)
 
-### Latest Update - Complete Perplexity Migration & UX Overhaul
+### Latest Update - Responsive Navigation & Profile Dropdown Fix
+- ✅ **Responsive Navbar** - Icons + text on desktop, icons-only on mobile/tablet
+  - Desktop (>1024px): Shows icon + text for all nav items
+  - Tablet/Mobile (≤1024px): Shows icons only for compact navigation
+  - Icons: 📊 Dashboard, 📝 Reminders, 🏥 First-Aid, 📋 Medical History
+  
+- ✅ **Fixed Profile Dropdown Z-Index** - Dropdown now appears in front of all elements
+  - Increased z-index from 1000 to 10000
+  - Profile container z-index set to 9999
+  - Dropdown always appears on top when clicked
+
+### Complete Perplexity Migration & UX Overhaul
 - ✅ **Removed OpenAI Completely** - Now uses ONLY Perplexity API for all AI features
   - Removed all OpenAI imports, dependencies, and API calls
   - Removed image upload feature (Perplexity doesn't support vision)
