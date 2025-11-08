@@ -164,9 +164,9 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 
 ### 20. UI/UX Enhancements & Text Formatting (Nov 8, 2025 - Part 9)
 - ✅ **Live Date & Time Display**
-  - Real-time date/time in navbar updating every minute
-  - Format: "Day, Mon DD, HH:MM" (e.g., "Fri, Nov 08, 2:30 PM")
-  - Uses toLocaleString() for proper time display
+  - Real-time date/time in navbar updating every second with seconds display
+  - Format: "Day, Mon DD, HH:MM:SS AM/PM" (e.g., "Fri, Nov 08, 2:30:45 PM")
+  - Manual time formatting for consistency across browsers
   - Auto-updates without page reload
   
 - ✅ **AI Text Formatting**
@@ -193,11 +193,38 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
   - 3-column grid layout (Coming Up, Total Completed, Missed Today)
   - Real-time calculation based on current time
 
+### 21. Real-Time Dashboard Updates & Tour Fixes (Nov 8, 2025 - Part 10)
+- ✅ **Dashboard Auto-Update System**
+  - New `/api/dashboard-stats` endpoint for real-time statistics
+  - Auto-refreshes every 30 seconds without page reload
+  - Updates all 6 stat cards: completed, coming, missed, total, streak, co-care score
+  - Data-stat attributes for targeted DOM updates
+  
+- ✅ **Consistent Reminder Logic**
+  - Unified logic across dashboard, API, and planner routes
+  - All endpoints check `reminder_enabled` flag
+  - Coming reminders: `routine_time >= current_time` (includes current minute)
+  - Missed reminders: `routine_time < current_time` 
+  - Initial render now matches auto-update data exactly
+  
+- ✅ **Enhanced Tour System**
+  - Automatically opens profile dropdown for reflection/settings steps
+  - Closes dropdown for other tour steps
+  - All tour targets now properly visible and highlightable
+  - Smooth highlighting transitions
+  
+- ✅ **Navbar Clock Enhancement**
+  - Shows seconds in real-time: "Fri, Nov 08, 12:30:45 PM"
+  - Updates every second (1000ms interval)
+  - Proper DOMContentLoaded initialization
+  - Manual formatting for cross-browser consistency
+
 ### Technical Implementation Summary
-- **Backend Logic**: Real-time calculations for coming/missed reminders based on current time vs scheduled times, respecting reminder_enabled flag
+- **Backend Logic**: Real-time calculations for coming/missed reminders based on current time vs scheduled times, respecting reminder_enabled flag, with consistent logic across all endpoints
 - **Database Queries**: Optimized queries to fetch completion data and calculate statistics
-- **Frontend Updates**: Enhanced UI with new stat displays, modals, download functionality, live datetime, and AI text formatting
-- **API Integration**: New endpoints for medical history export and individual record viewing
-- **Performance**: Faster reminder checking (10s) with optimized polling strategy
-- **User Experience**: Comprehensive analytics, easy data export, instant reminder alerts, formatted AI responses, and professional iconography
+- **Frontend Updates**: Enhanced UI with new stat displays, modals, download functionality, live datetime with seconds, AI text formatting, and auto-refreshing dashboard
+- **API Integration**: New endpoints for medical history export, individual record viewing, and real-time dashboard stats
+- **Performance**: Faster reminder checking (10s), optimized polling strategy (30s for stats), efficient DOM updates with data attributes
+- **User Experience**: Comprehensive analytics, easy data export, instant reminder alerts, formatted AI responses, professional iconography, and seamless auto-updates
 - **Text Rendering**: Client-side markdown-to-HTML conversion for AI-generated content with XSS protection
+- **Code Consistency**: Unified reminder calculation logic prevents data mismatches between initial render and auto-refresh
