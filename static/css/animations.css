@@ -52,3 +52,7 @@
     50% { transform: scale(1.5) rotate(10deg); }
     100% { transform: scale(1); }
 }
+.profile-dropdown {
+    position: absolute !important;
+    z-index: 9999 !important;
+}
