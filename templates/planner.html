@@ -41,14 +41,14 @@
             <div>
                 <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg sticky top-4">
                     <div class="text-center mb-4">
-                        <div class="text-6xl mb-2 heartbeat-{{ nurse.heartbeat_speed }}">
-                            <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">
-                            {% if nurse.nurse_avatar == 'heart' %}favorite
-                            {% elif nurse.nurse_avatar == 'star' %}star
-                            {% elif nurse.nurse_avatar == 'flower' %}local_florist
-                            {% elif nurse.nurse_avatar == 'sparkle' %}auto_awesome
-                            {% else %}favorite{% endif %}
-                            </span>
+                        <div class="mb-2 heartbeat-{{ nurse.heartbeat_speed }}">
+                            {% if nurse.nurse_avatar %}
+                            <img src="{{ url_for('static', filename='assets/nurse/avatars/' + nurse.nurse_avatar) }}" 
+                                 alt="{{ nurse.nurse_name }}" 
+                                 class="w-24 h-24 mx-auto rounded-full object-cover">
+                            {% else %}
+                            <span class="material-symbols-outlined text-purple-600" style="font-size: 64px;">favorite</span>
+                            {% endif %}
                         </div>
                         <p class="text-sm text-gray-600" id="nurse-message">
                             Keep going! You're doing great today! 💪
@@ -122,11 +122,39 @@ async function completeRoutine(routineId) {
         const data = await response.json();
         if (data.celebrate) {
             btn.classList.add('bg-green-500');
-            btn.textContent = '✓';
-            showCelebration(btn);
-            showNotification('Great job! 🎉', 'success');
+            btn.innerHTML = '<span class="material-symbols-outlined">check</span>';
+            showCelebration();
         }
     }
+}
+
+function showCelebration() {
+    // Create celebration overlay
+    const overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 flex items-center justify-center z-50 pointer-events-none';
+    overlay.innerHTML = `
+        <img src="{{ url_for('static', filename='assets/nurse/animations/congratulations.gif') }}" 
+             alt="Congratulations!" 
+             class="w-64 h-64 celebration-animation">
+    `;
+    document.body.appendChild(overlay);
+    
+    // Remove after animation
+    setTimeout(() => {
+        overlay.remove();
+    }, 3000);
+}
+
+function showNotification(message, type) {
+    // Simple notification (could be enhanced)
+    const notification = document.createElement('div');
+    notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
 }
 </script>
 {% endblock %}
