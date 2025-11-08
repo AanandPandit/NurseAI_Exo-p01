@@ -199,8 +199,14 @@ def dashboard():
     missed_reminders_today = 0
     
     for routine in routines:
-        # Skip if already completed, no time set, or reminders disabled
-        if routine.id in completed_routine_ids or not routine.time or not routine.reminder_enabled:
+        # Skip if already completed
+        if routine.id in completed_routine_ids:
+            continue
+        # Skip if no time set or time is empty
+        if not routine.time or routine.time.strip() == '':
+            continue
+        # Skip if reminders explicitly disabled
+        if routine.reminder_enabled is False:
             continue
         
         try:
@@ -225,7 +231,8 @@ def dashboard():
                         date=today
                     )
                     db.session.add(missed_log)
-        except:
+        except Exception as e:
+            print(f"Error parsing time for routine {routine.id} in dashboard: {routine.time}, Error: {e}")
             pass
     
     # Commit any missed reminder logs
@@ -280,8 +287,16 @@ def get_dashboard_stats():
     missed_reminders_today = 0
     
     for routine in routines:
-        if routine.id in completed_routine_ids or not routine.time or not routine.reminder_enabled:
+        # Skip if already completed
+        if routine.id in completed_routine_ids:
             continue
+        # Skip if no time set or time is empty
+        if not routine.time or routine.time.strip() == '':
+            continue
+        # Skip if reminders explicitly disabled
+        if routine.reminder_enabled is False:
+            continue
+        
         try:
             routine_time = datetime.strptime(routine.time, '%H:%M').time()
             if routine_time > current_time:
@@ -302,7 +317,8 @@ def get_dashboard_stats():
                         date=today
                     )
                     db.session.add(missed_log)
-        except:
+        except Exception as e:
+            print(f"Error parsing time for routine {routine.id} in dashboard stats: {routine.time}, Error: {e}")
             pass
     
     # Commit any missed reminder logs
@@ -523,15 +539,23 @@ def planner():
     coming_reminders_count = 0
     
     for routine in routines:
-        if routine.id not in completed_ids and routine.reminder_enabled and routine.time:
-            try:
-                routine_time = datetime.strptime(routine.time, '%H:%M').time()
-                if routine_time <= current_time:
-                    missed_today_count += 1
-                else:
-                    coming_reminders_count += 1
-            except:
-                pass
+        # Only count routines that are not completed, have time set, and have reminders enabled
+        if routine.id in completed_ids:
+            continue
+        if not routine.time or routine.time.strip() == '':
+            continue
+        if routine.reminder_enabled is False:  # Explicitly check for False
+            continue
+        
+        try:
+            routine_time = datetime.strptime(routine.time, '%H:%M').time()
+            if routine_time <= current_time:
+                missed_today_count += 1
+            else:
+                coming_reminders_count += 1
+        except Exception as e:
+            print(f"Error parsing time for routine {routine.id}: {routine.time}, Error: {e}")
+            pass
     
     # Sort routines: coming reminders first (by time), then past reminders
     def sort_key(routine):
