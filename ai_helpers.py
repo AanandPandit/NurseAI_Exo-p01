@@ -1,8 +1,19 @@
 import os
 import json
 import requests
+import re
 
 PERPLEXITY_API_KEY = os.environ.get("PERPLEXITY_API_KEY")
+
+def remove_citations(text):
+    """Remove citation markers like [1], [2], etc. from text for cleaner reading"""
+    # Remove citation markers like [1], [2], [3], etc.
+    text = re.sub(r'\[\d+\]', '', text)
+    # Remove multiple spaces that might result from removing citations
+    text = re.sub(r'\s+', ' ', text)
+    # Clean up space before punctuation
+    text = re.sub(r'\s+([.,!?;:])', r'\1', text)
+    return text.strip()
 
 def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak_data=None):
     """Generate a personalized greeting from the nurse"""
@@ -43,7 +54,8 @@ def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak
         if response.status_code == 200:
             result = response.json()
             if 'choices' in result and len(result['choices']) > 0:
-                return result['choices'][0]['message']['content']
+                content = result['choices'][0]['message']['content']
+                return remove_citations(content)
             else:
                 print(f"ERROR: No choices in Perplexity response: {result}")
                 return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
@@ -156,7 +168,7 @@ Be warm, supportive, and professional. """
             if 'choices' in result and len(result['choices']) > 0:
                 content = result['choices'][0]['message']['content']
                 print(f"DEBUG: Received response from Perplexity API: {content[:100]}...")
-                return content
+                return remove_citations(content)
             else:
                 print(f"ERROR: No choices in Perplexity response: {result}")
                 return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
@@ -241,7 +253,8 @@ Always be caring and professional. Remind users to consult healthcare profession
         if response.status_code == 200:
             result = response.json()
             if 'choices' in result and len(result['choices']) > 0:
-                return result['choices'][0]['message']['content']
+                content = result['choices'][0]['message']['content']
+                return remove_citations(content)
             else:
                 print(f"ERROR: No choices in Perplexity response: {result}")
                 return "I'm having trouble accessing medical information right now. Please consult a healthcare professional for medical advice."
@@ -290,7 +303,8 @@ def generate_weekly_insight(user_data, nurse_profile):
         if response.status_code == 200:
             result = response.json()
             if 'choices' in result and len(result['choices']) > 0:
-                return result['choices'][0]['message']['content']
+                content = result['choices'][0]['message']['content']
+                return remove_citations(content)
             else:
                 print(f"ERROR: No choices in Perplexity response: {result}")
                 return "You've done great this week! Let's keep building on your progress together."
