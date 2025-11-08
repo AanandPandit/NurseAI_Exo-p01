@@ -203,8 +203,8 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
 - ✅ **Consistent Reminder Logic**
   - Unified logic across dashboard, API, and planner routes
   - All endpoints check `reminder_enabled` flag
-  - Coming reminders: `routine_time >= current_time` (includes current minute)
-  - Missed reminders: `routine_time < current_time` 
+  - Coming reminders: `routine_time > current_time` (future only)
+  - Missed reminders: `routine_time <= current_time` (current or past)
   - Initial render now matches auto-update data exactly
   
 - ✅ **Enhanced Tour System**
@@ -218,6 +218,25 @@ NurseAI utilizes a Flask backend with PostgreSQL for data persistence. The front
   - Updates every second (1000ms interval)
   - Proper DOMContentLoaded initialization
   - Manual formatting for cross-browser consistency
+
+### 22. Critical Bug Fixes (Nov 8, 2025 - Part 11)
+- ✅ **Reminder Time Classification Fix**
+  - Fixed past reminders incorrectly showing as "coming"
+  - Changed logic: Coming = future only (`>`), Missed = current/past (`<=`)
+  - Applied consistently across all 4 endpoints
+  - Now accurately reflects reminder status in real-time
+  
+- ✅ **Fixed Navbar Positioning**
+  - Changed navbar from relative to fixed at top
+  - Added `fixed top-0 left-0 right-0` positioning
+  - Added `pt-24` body padding to prevent content overlap
+  - Navbar now stays visible when scrolling
+  
+- ✅ **Improved Reminder Pop-up Timing**
+  - Backend: Shows reminders at exact time or within 2 minutes after
+  - Frontend: Removed "once per minute" check restriction
+  - Now checks every 10 seconds for accurate real-time detection
+  - Reminders trigger precisely at scheduled time
 
 ### Technical Implementation Summary
 - **Backend Logic**: Real-time calculations for coming/missed reminders based on current time vs scheduled times, respecting reminder_enabled flag, with consistent logic across all endpoints
