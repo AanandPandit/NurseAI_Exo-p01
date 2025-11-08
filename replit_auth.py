@@ -101,8 +101,13 @@ def make_replit_blueprint():
 
     @replit_bp.route("/logout")
     def logout():
-        del replit_bp.token
+        try:
+            del replit_bp.token
+        except (KeyError, AttributeError):
+            pass
+        
         logout_user()
+        session.clear()
 
         end_session_endpoint = issuer_url + "/session/end"
         encoded_params = urlencode({
