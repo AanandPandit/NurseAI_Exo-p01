@@ -211,28 +211,131 @@
 }
 </style>
 
+<div id="improvementTipsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden" onclick="closeImprovementModal(event)">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-slideIn" onclick="event.stopPropagation()">
+        <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-2xl">
+            <h3 class="text-2xl font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined">psychology</span>
+                <span id="tipsModalTitle">Ways to Improve</span>
+            </h3>
+        </div>
+        <div class="p-6">
+            <p id="nurseMessage" class="text-gray-700 mb-4 italic"></p>
+            <div id="tipsList" class="space-y-3">
+                <!-- Tips will be inserted here -->
+            </div>
+            <button onclick="closeImprovementModal()" class="mt-6 w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-bold hover:shadow-lg transition-all">
+                Got it! 💙
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.animate-slideIn {
+    animation: slideIn 0.3s ease-out;
+}
+</style>
+
 <script>
 async function selectEmotion(emotion) {
     // Visual feedback
     document.querySelectorAll('.emotion-btn').forEach(btn => btn.classList.remove('selected'));
     event.target.closest('.emotion-btn').classList.add('selected');
     
-    const response = await fetch('/api/select-emotion', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({emotion})
+    // Show loading state
+    const loadingNotif = showNotification('Getting personalized tips...', 'info');
+    
+    try {
+        const response = await fetch('/api/select-emotion', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({emotion})
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            loadingNotif.remove();
+            
+            // Show improvement tips modal
+            if (data.improvement_tips && data.improvement_tips.length > 0) {
+                showImprovementTips(emotion, data.message, data.improvement_tips);
+            } else {
+                showNotification(data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            }
+        }
+    } catch (error) {
+        loadingNotif.remove();
+        showNotification('Something went wrong. Please try again.', 'error');
+    }
+}
+
+function showImprovementTips(emotion, message, tips) {
+    const modal = document.getElementById('improvementTipsModal');
+    const title = document.getElementById('tipsModalTitle');
+    const nurseMsg = document.getElementById('nurseMessage');
+    const tipsList = document.getElementById('tipsList');
+    
+    // Set title based on emotion
+    const emotionTitles = {
+        'happy': 'Keep Your Happiness Going! 😊',
+        'sad': 'Ways to Feel Better 💙',
+        'anxious': 'Calm Your Mind 🌸',
+        'calm': 'Maintain Your Peace 🧘',
+        'energetic': 'Channel Your Energy! ⚡',
+        'tired': 'Recharge Yourself 😴',
+        'frustrated': 'Ease Your Frustration 💪',
+        'excited': 'Celebrate This Feeling! 🎉',
+        'worried': 'Find Your Comfort 🌿',
+        'content': 'Stay Content & Happy 😌'
+    };
+    
+    title.textContent = emotionTitles[emotion] || 'Ways to Improve';
+    nurseMsg.textContent = message;
+    
+    // Build tips list
+    tipsList.innerHTML = '';
+    tips.forEach((tip, index) => {
+        const tipElement = document.createElement('div');
+        tipElement.className = 'flex gap-3 items-start p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border-2 border-purple-200 hover:shadow-md transition-all';
+        tipElement.innerHTML = `
+            <span class="material-symbols-outlined text-purple-600 text-2xl flex-shrink-0">check_circle</span>
+            <p class="text-gray-700 text-sm">${tip}</p>
+        `;
+        tipsList.appendChild(tipElement);
     });
     
-    if (response.ok) {
-        const data = await response.json();
-        showNotification(data.message, 'success');
-        setTimeout(() => location.reload(), 1500);
+    // Show modal
+    modal.classList.remove('hidden');
+}
+
+function closeImprovementModal(event) {
+    if (!event || event.target.id === 'improvementTipsModal') {
+        document.getElementById('improvementTipsModal').classList.add('hidden');
+        setTimeout(() => location.reload(), 300);
     }
 }
 
 function showNotification(message, type) {
     const notification = document.createElement('div');
-    notification.className = 'fixed top-20 right-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-3 rounded-lg shadow-xl z-50 animate-bounce';
+    const colors = {
+        'success': 'from-green-600 to-emerald-600',
+        'error': 'from-red-600 to-rose-600',
+        'info': 'from-purple-600 to-pink-600'
+    };
+    notification.className = `fixed top-20 right-4 bg-gradient-to-r ${colors[type] || colors.info} text-white px-6 py-3 rounded-lg shadow-xl z-50`;
     notification.textContent = message;
     document.body.appendChild(notification);
     
@@ -240,6 +343,8 @@ function showNotification(message, type) {
         notification.style.animation = 'fadeOut 0.3s ease';
         setTimeout(() => notification.remove(), 300);
     }, 3000);
+    
+    return notification;
 }
 </script>
 {% endblock %}

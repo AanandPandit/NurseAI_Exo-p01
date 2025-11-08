@@ -328,10 +328,16 @@ def select_emotion():
     
     db.session.commit()
     
+    # Get AI-powered improvement tips
+    from ai_helpers import get_emotion_improvement_tips
+    nurse_name = nurse.nurse_name if nurse else 'NurseAI'
+    improvement_tips = get_emotion_improvement_tips(emotion, nurse_name)
+    
     return jsonify({
         'success': True,
         'message': response_data['message'],
-        'nurse_emotion': response_data['nurse_emotion']
+        'nurse_emotion': response_data['nurse_emotion'],
+        'improvement_tips': improvement_tips
     })
 
 @app.route('/api/complete-tour', methods=['POST'])
@@ -405,6 +411,53 @@ def complete_routine(routine_id):
         return jsonify({'success': True, 'celebrate': True})
     
     return jsonify({'success': True, 'celebrate': False})
+
+@app.route('/api/check-reminders', methods=['GET'])
+@require_login
+def check_reminders():
+    """Check for reminders that are due at the current time"""
+    from datetime import datetime, time as datetime_time
+    
+    now = datetime.now()
+    current_time = now.strftime('%H:%M')
+    today = date.today()
+    
+    # Get all active routines with reminders enabled
+    routines = Routine.query.filter_by(
+        user_id=current_user.id,
+        is_active=True,
+        reminder_enabled=True
+    ).all()
+    
+    # Check which routines haven't been completed today and are due now
+    due_reminders = []
+    for routine in routines:
+        if routine.time:
+            # Check if routine time matches current time (within 1 minute)
+            routine_hour, routine_minute = map(int, routine.time.split(':'))
+            time_diff = abs((routine_hour * 60 + routine_minute) - (now.hour * 60 + now.minute))
+            
+            if time_diff <= 1:  # Within 1 minute
+                # Check if not completed today
+                completed = RoutineCompletion.query.filter_by(
+                    routine_id=routine.id,
+                    user_id=current_user.id,
+                    date=today
+                ).first()
+                
+                if not completed:
+                    due_reminders.append({
+                        'id': routine.id,
+                        'title': routine.title,
+                        'description': routine.description,
+                        'category': routine.category,
+                        'time': routine.time
+                    })
+    
+    return jsonify({
+        'success': True,
+        'reminders': due_reminders
+    })
 
 @app.route('/first-aid')
 @require_login

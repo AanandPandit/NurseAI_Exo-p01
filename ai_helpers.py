@@ -319,6 +319,78 @@ def generate_weekly_insight(user_data, nurse_profile):
         return "You've done great this week! Let's keep building on your progress together."
 
 
+def get_emotion_improvement_tips(emotion, nurse_name):
+    """Generate personalized improvement tips based on user's current emotion"""
+    if not PERPLEXITY_API_KEY:
+        print("ERROR: PERPLEXITY_API_KEY not found in environment")
+        return []
+    
+    prompt = f"""You are {nurse_name}, an emotionally intelligent AI nurse companion.
+The user is feeling {emotion} right now. Provide 3-4 specific, actionable tips to help them improve or maintain their wellbeing based on this emotion.
+
+Format your response as a simple numbered list:
+1. First tip (be specific and actionable)
+2. Second tip (be specific and actionable)
+3. Third tip (be specific and actionable)
+4. Fourth tip (optional, if relevant)
+
+Keep each tip to one clear sentence. Make them warm, supportive, and practical."""
+    
+    try:
+        url = "https://api.perplexity.ai/chat/completions"
+        
+        payload = {
+            "model": "sonar",
+            "messages": [
+                {"role": "user", "content": prompt}
+            ],
+            "temperature": 0.7,
+            "max_tokens": 300
+        }
+        
+        headers = {
+            "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+            "Content-Type": "application/json"
+        }
+        
+        response = requests.post(url, json=payload, headers=headers, timeout=30)
+        
+        if response.status_code == 200:
+            result = response.json()
+            if 'choices' in result and len(result['choices']) > 0:
+                content = result['choices'][0]['message']['content']
+                content = remove_citations(content)
+                
+                # Extract numbered items from the response
+                lines = content.split('\n')
+                tips = []
+                for line in lines:
+                    line = line.strip()
+                    # Match lines starting with numbers (1., 2., etc.)
+                    if re.match(r'^\d+\.', line):
+                        # Remove the number and period
+                        tip = re.sub(r'^\d+\.\s*', '', line)
+                        if tip:
+                            tips.append(tip)
+                
+                return tips[:4]  # Return max 4 tips
+            else:
+                print(f"ERROR: No choices in Perplexity response: {result}")
+                return []
+        else:
+            print(f"ERROR: Perplexity API returned status {response.status_code}: {response.text}")
+            return []
+            
+    except requests.exceptions.Timeout:
+        print("ERROR: Perplexity API request timed out")
+        return []
+    except Exception as e:
+        print(f"ERROR in get_emotion_improvement_tips: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        return []
+
+
 def get_quote_of_day():
     """Return a random motivational quote"""
     quotes = [
