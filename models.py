@@ -137,6 +137,7 @@ class ChatMessage(db.Model):
     
     role = db.Column(db.String, nullable=False)
     content = db.Column(db.Text, nullable=False)
+    image_path = db.Column(db.String, nullable=True)
     is_emergency = db.Column(db.Boolean, default=False)
     
     created_at = db.Column(db.DateTime, default=datetime.now)

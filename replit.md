@@ -15,7 +15,7 @@ NurseAI is a full-stack emotionally intelligent AI co-care health companion that
 - ✅ **Emotionally Adaptive Dashboard** - Mood check-in, personalized greetings, Co-Care Score
 - ✅ **10-Emotion Nurse Feelings System** - Nurse displays detailed emotions with labels, descriptions, and behavioral triggers
 - ✅ **Co-Care Planner** - Routine management with celebration animations
-- ✅ **First-Aid Co-Assist** - AI chat with emergency mode (Perplexity AI)
+- ✅ **First-Aid Co-Assist** - AI chat with emergency mode and image upload capability
 - ✅ **Medical History** - File upload/view with reflective notes
 - ✅ **Co-Reflection & Growth** - Weekly journal with AI insights and preference learning
 - ✅ **Settings** - Profile editing, language selection (English/Hindi)
@@ -90,18 +90,27 @@ Each emotion includes:
 
 ## AI Integration Status
 
-### Perplexity AI (Primary AI Engine)
+### Hybrid Architecture (Perplexity + OpenAI Vision)
+
+**Perplexity AI (Primary Text AI Engine)**
 - ✅ **Fully configured and working**
 - Used for: Personalized greetings, nurse responses, weekly insights, medical information
 - Model: llama-3.1-sonar-small-128k-online
+- Handles: All text-based AI features
 
-### OpenAI
-- ❌ **Removed** - No longer used (replaced by Perplexity)
+**OpenAI Vision (Image Analysis)**
+- ✅ **Active for vision capabilities only**
+- Used for: Image analysis in First-Aid chat
+- Model: gpt-4o
+- Reason: Perplexity API does not support image/vision analysis
+- Implementation: VisionService class with lazy initialization, provider gating, and graceful degradation
+- Handles: Medical image analysis with nurse personality integration
 
 ## Environment Variables
 - `DATABASE_URL` - PostgreSQL connection (auto-configured)
 - `SESSION_SECRET` - Flask session secret (auto-configured)
 - `PERPLEXITY_API_KEY` - Perplexity API key (user-provided)
+- `OPENAI_API_KEY` - OpenAI API key for vision analysis (user-provided)
 - `REPL_ID` - Replit project ID (auto-configured)
 
 ## Key Features
@@ -131,14 +140,20 @@ Each emotion includes:
 - ✅ Fixed logout error - Added null check for replit.token to prevent AttributeError
 
 ### Major Enhancements
-- ✅ **Replaced OpenAI with Perplexity** - All AI features now use Perplexity API exclusively
+- ✅ **Hybrid AI Architecture** - Perplexity for text chat, OpenAI Vision for image analysis
 - ✅ **Created Asset Folder Structure** - Organized folders for avatars, animations, feelings, sounds, and icons
 - ✅ **Implemented 10-Emotion Nurse Feelings System** - Complete emotional intelligence with labels, descriptions, and triggers
+- ✅ **Interactive Onboarding Tour** - Step-by-step tooltips with persistent completion tracking
+- ✅ **Theme Switcher** - Light/Dark/Auto modes with localStorage persistence
+- ✅ **Help Center Modal** - FAQs, feature guide, and tour replay
+- ✅ **Image Upload for First-Aid** - Medical image analysis with OpenAI Vision
 
 ### Technical Improvements
-- Added `current_emotion` field to NurseProfile model
+- Added `current_emotion` and `tour_completed` fields to database
 - Created `emotions.py` module with emotion logic and determination algorithm
-- Updated dashboard to calculate user stats and dynamically determine nurse emotion
+- Implemented VisionService class with lazy initialization and error handling
+- Added server-side image validation (size, type, MIME checking)
+- Images stored to disk (static/uploads/chat_images/) with path references in database
 - Enhanced dashboard UI to display full emotion information
 
 ## Pending Enhancements

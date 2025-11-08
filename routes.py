@@ -239,16 +239,51 @@ def first_aid():
 @app.route('/api/chat', methods=['POST'])
 @require_login
 def chat():
+    import base64
+    import os
+    from datetime import datetime
+    from ai_helpers import vision_service
+    
     data = request.json
-    user_message = data.get('message')
+    user_message = data.get('message', '')
     is_emergency = data.get('emergency', False)
+    image_data = data.get('image')
+    
+    image_path = None
+    
+    if image_data:
+        try:
+            img_data = image_data.split(',')[1] if ',' in image_data else image_data
+            decoded_data = base64.b64decode(img_data)
+            
+            if len(decoded_data) > 5 * 1024 * 1024:
+                return jsonify({'error': 'Image size exceeds 5MB limit'}), 400
+            
+            import imghdr
+            image_type = imghdr.what(None, h=decoded_data)
+            if image_type not in ['jpeg', 'jpg', 'png', 'gif', 'webp']:
+                return jsonify({'error': 'Invalid image type. Only JPEG, PNG, GIF, and WebP are allowed'}), 400
+            
+            timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+            filename = f"{current_user.id}_{timestamp}.{image_type}"
+            filepath = os.path.join('static', 'uploads', 'chat_images', filename)
+            
+            with open(filepath, 'wb') as f:
+                f.write(decoded_data)
+            
+            image_path = f'/static/uploads/chat_images/{filename}'
+        except Exception as e:
+            print(f"Image save error: {e}")
+            return jsonify({'error': 'Failed to process image'}), 500
     
     user_chat = ChatMessage(
         user_id=current_user.id,
         role='user',
-        content=user_message,
+        content=user_message or "Uploaded an image",
+        image_path=image_path,
         is_emergency=is_emergency
     )
+    
     db.session.add(user_chat)
     
     nurse = NurseProfile.query.filter_by(user_id=current_user.id).first()
@@ -257,16 +292,20 @@ def chat():
         nurse.heartbeat_speed = 'fast'
         db.session.commit()
     
-    recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
-    recent_messages.reverse()
-    
-    messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
-    messages.append({'role': 'user', 'content': user_message})
-    
-    if 'medical' in user_message.lower() or 'symptom' in user_message.lower():
-        response_text = get_medical_info(user_message)
+    if image_data:
+        img_data = image_data.split(',')[1] if ',' in image_data else image_data
+        response_text = vision_service.analyze_image(img_data, user_message or "What do you see in this image?", nurse)
     else:
-        response_text = get_nurse_response(messages, nurse, is_emergency)
+        recent_messages = ChatMessage.query.filter_by(user_id=current_user.id).order_by(ChatMessage.created_at.desc()).limit(10).all()
+        recent_messages.reverse()
+        
+        messages = [{'role': msg.role, 'content': msg.content} for msg in recent_messages]
+        messages.append({'role': 'user', 'content': user_message})
+        
+        if 'medical' in user_message.lower() or 'symptom' in user_message.lower():
+            response_text = get_medical_info(user_message)
+        else:
+            response_text = get_nurse_response(messages, nurse, is_emergency)
     
     ai_chat = ChatMessage(
         user_id=current_user.id,
@@ -277,7 +316,7 @@ def chat():
     db.session.add(ai_chat)
     db.session.commit()
     
-    return jsonify({'response': response_text})
+    return jsonify({'response': response_text, 'image_path': image_path})
 
 @app.route('/medical-history')
 @require_login
