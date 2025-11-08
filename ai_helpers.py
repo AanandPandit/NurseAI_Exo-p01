@@ -1,12 +1,8 @@
 import os
 import json
 import requests
-from openai import OpenAI
 
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 PERPLEXITY_API_KEY = os.environ.get("PERPLEXITY_API_KEY")
-
-openai_client = OpenAI(api_key=OPENAI_API_KEY)
 
 def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak_data=None):
     context = f"You are {nurse_name}, an emotionally intelligent AI nurse companion. "
@@ -21,15 +17,28 @@ def get_nurse_greeting(user_name, nurse_name, nurse_tone, user_mood=None, streak
     context += f"Generate a warm, personalized greeting for {user_name}. Keep it brief (2-3 sentences)."
     
     try:
-        response = openai_client.chat.completions.create(
-            model="gpt-5",
-            messages=[
-                {"role": "system", "content": context},
-                {"role": "user", "content": "Greet me warmly"}
-            ],
-            max_completion_tokens=150
+        response = requests.post(
+            "https://api.perplexity.ai/chat/completions",
+            headers={
+                "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "llama-3.1-sonar-small-128k-online",
+                "messages": [
+                    {"role": "system", "content": context},
+                    {"role": "user", "content": "Greet me warmly"}
+                ],
+                "temperature": 0.7,
+                "max_tokens": 150
+            }
         )
-        return response.choices[0].message.content
+        
+        if response.status_code == 200:
+            data = response.json()
+            return data['choices'][0]['message']['content']
+        else:
+            return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
     except Exception as e:
         return f"Hello {user_name}! 💙 I'm {nurse_name}, your caring companion. How are you feeling today?"
 
@@ -53,12 +62,25 @@ def get_nurse_response(messages, nurse_profile, is_emergency=False):
         chat_messages = [{"role": "system", "content": system_prompt}]
         chat_messages.extend(messages)
         
-        response = openai_client.chat.completions.create(
-            model="gpt-5",
-            messages=chat_messages,
-            max_completion_tokens=500
+        response = requests.post(
+            "https://api.perplexity.ai/chat/completions",
+            headers={
+                "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "llama-3.1-sonar-small-128k-online",
+                "messages": chat_messages,
+                "temperature": 0.7,
+                "max_tokens": 500
+            }
         )
-        return response.choices[0].message.content
+        
+        if response.status_code == 200:
+            data = response.json()
+            return data['choices'][0]['message']['content']
+        else:
+            return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
     except Exception as e:
         return "I'm here for you, but I'm having trouble connecting right now. Please try again in a moment."
 
@@ -100,15 +122,28 @@ def generate_weekly_insight(user_data, nurse_profile):
     context += "Provide gentle, supportive insights (3-4 sentences) about their progress and suggestions for next week."
     
     try:
-        response = openai_client.chat.completions.create(
-            model="gpt-5",
-            messages=[
-                {"role": "system", "content": context},
-                {"role": "user", "content": "Generate weekly reflection"}
-            ],
-            max_completion_tokens=200
+        response = requests.post(
+            "https://api.perplexity.ai/chat/completions",
+            headers={
+                "Authorization": f"Bearer {PERPLEXITY_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "llama-3.1-sonar-small-128k-online",
+                "messages": [
+                    {"role": "system", "content": context},
+                    {"role": "user", "content": "Generate weekly reflection"}
+                ],
+                "temperature": 0.7,
+                "max_tokens": 200
+            }
         )
-        return response.choices[0].message.content
+        
+        if response.status_code == 200:
+            data = response.json()
+            return data['choices'][0]['message']['content']
+        else:
+            return "You've done great this week! Let's keep building on your progress together."
     except Exception as e:
         return "You've done great this week! Let's keep building on your progress together."
 
