@@ -73,7 +73,7 @@ def get_nurse_response(messages, nurse_profile, is_emergency=False):
         chat_messages = [{"role": "system", "content": system_prompt}]
         chat_messages.extend(messages)
 
-        model_to_use = "sonar" if is_emergency else "sonar"
+        model_to_use = "sonar-pro" if is_emergency else "sonar"
 
         response = requests.post("https://api.perplexity.ai/chat/completions",
                                  headers={
@@ -107,7 +107,7 @@ def get_medical_info(query):
             },
             json={
                 "model":
-                "sonar",
+                "sonar-pro",
                 "messages": [{
                     "role":
                     "system",
