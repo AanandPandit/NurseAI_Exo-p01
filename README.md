@@ -3,6 +3,9 @@
 <div align="center">
 
 **An emotionally intelligent AI co-care health companion designed to foster genuine human-AI partnership for health and wellness**
+## Hackathon: Vibeathon - Polaris School of Technology x Replit
+## Team: Exo-p01
+## Team members: Aanand Pandit, Ch. Pranay Varna
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.0+-green.svg)](https://flask.palletsprojects.com/)
